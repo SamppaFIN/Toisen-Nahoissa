@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Toisen nahoissa</title>
+<meta name="claude:search" content="Suomenkielinen 3D-elämäpeli selaimessa: elämäsimulaattori ensimmäisestä persoonasta, vähän kuin Sims mutta ihmisen sisältä. Astut pikkukaupungin asukkaan nahkoihin ja vaihdat ihmisestä toiseen: lapsi, junankuljettaja, toimitusjohtaja, koditon, hoitaja. Ikä, sukupuoli ja varallisuus muuttavat sitä, mitä näet ja mitä voit tehdä. Ruskan sävyinen low poly -kaupunki, juna, pienoispelejä ja sisäinen ääni.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Newsreader:ital,opsz,wght@1,6..72,400..600&display=swap">
+<link rel="stylesheet" href="css/peli.css">
+</head>
+<body>
+<canvas id="view" aria-label="Näkymä ihmisen silmistä"></canvas>
+<div id="tint"></div>
+<div id="labels" aria-hidden="true"></div>
+<div id="lids" aria-hidden="true"><i></i><i></i></div>
+
+<div id="hud" hidden>
+  <div id="tl">
+    <button id="who" aria-label="Oma elämä"></button>
+    <div id="needs"></div>
+  </div>
+  <div id="tr">
+    <div id="clock"><b id="time">07:00</b><span id="day">Päivä 1</span></div>
+    <div id="speed"><button id="sp0" aria-label="Tauko"><i class="ps"></i></button><button id="sp1" aria-label="Tavallinen nopeus"><i class="pl"></i></button><button id="sp3" aria-label="Kelaa"><i class="pl"></i><i class="pl"></i></button><button id="snd" aria-label="Ääni">Ääni</button></div>
+    <div id="purse"></div>
+    <button id="now" aria-label="Mitä nyt kuuluisi tehdä"></button>
+  </div>
+  <div id="intro"></div>
+  <div id="bottom">
+    <p id="thought" aria-live="polite"></p>
+    <div id="acts"></div>
+    <div id="drive" hidden></div>
+  </div>
+  <div id="br"><button id="auto">Anna elämän viedä <kbd>F</kbd></button><button id="swap">Vaihda ihmistä <kbd>Q</kbd></button></div>
+  <div id="stick"><i></i></div>
+  <button id="hop" aria-label="Hyppää">Hyppää</button>
+  <div id="dot"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<section id="mini" class="sheet" hidden><header><h2 id="miniT"></h2><span id="miniS"></span></header><p id="miniH"></p><div id="miniB"></div></section>
+<section id="talk" class="sheet" hidden></section>
+<section id="card" class="sheet" hidden></section>
+<section id="life" class="sheet tall" hidden></section>
+
+<main id="menu">
+  <div id="toplid"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1000V118Q500 -46 0 118Z"/></svg></div>
+  <div id="hero"><h1>Toisen nahoissa</h1><p id="lead">Sama kaupunki, monta elämää. Valitse silmäpari ja katso, miltä päivä näyttää sieltä.</p></div>
+  <div id="lowlid"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V2Q500 150 1000 2V120Z"/></svg>
+    <div id="list">
+      <div id="filters"></div>
+      <p id="loading">Kaupunkia rakennetaan…</p>
+      <div id="log"></div>
+      <div id="grid"></div>
+      <p id="foot">Kaupunki ja ihmiset ovat keksittyjä. Peli tallentuu tähän selaimeen. <button id="reset">Aloita kaupunki alusta</button></p>
+    </div>
+  </div>
+</main>
+<section id="maker" class="sheet tall" hidden></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>')</script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/people.js"></script>
+<script src="js/mini.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
