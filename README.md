@@ -1,8 +1,12 @@
 # Toisen nahoissa
 
-Suomenkielinen 3D-elämäpeli selaimessa: vähän kuin Sims, mutta olet ihmisen sisällä. Valitset silmäparin ja katsot syksyistä Koivurantaa sen ihmisen päästä. Voit milloin tahansa siirtyä toisen nahkoihin, ja edellinen jatkaa omaa päiväänsä ilman sinua.
+Suomenkielinen 3D-elämäpeli selaimessa: vähän kuin Sims, mutta olet ihmisen sisällä. Valitset silmäparin ja katsot Koivurantaa sen ihmisen päästä. Voit milloin tahansa siirtyä toisen nahkoihin, ja edellinen jatkaa omaa päiväänsä ilman sinua.
 
-Ikä, sukupuoli ja asema vaikuttavat siihen, mitä voit tehdä, mihin on varaa, mitä huomaat ja mitä muut sinulle sanovat. Lapsi keinuu ja näkee lohikäärmeen, junankuljettaja ajaa junaa, toimitusjohtaja tekee päätöksiä, joiden seuraukset voi käydä katsomassa toisten nahoista, ja koditon kerää pulloja.
+Ikä, sukupuoli ja asema vaikuttavat siihen, mitä voit tehdä, mihin on varaa, mitä huomaat ja mitä muut sinulle sanovat. Lapsi keinuu ja näkee lohikäärmeen, junankuljettaja ajaa junaa, toimitusjohtaja tekee päätöksiä, joiden seuraukset voi käydä katsomassa toisten nahoista, ja koditon kerää pulloja. Nahkoja on muillakin: Nappi-koira haistaa, mitä ihmiset jättävät sanomatta, ja yksivuotias Toivo opettelee kävelemään.
+
+Vuodenajat vaihtuvat kolmen päivän välein, ja jokaisen viimeisenä päivänä juhlitaan: sadonkorjuuta, joulua, vappua ja juhannusta. Talvella järvi jäätyy ja jäällä luistellaan, keväällä istutetaan kukkia ja kesällä uidaan. Vuodenajan voi vaihtaa myös valikosta. Uusi kaupunki alkaa siitä vuodenajasta, joka on oikeastikin.
+
+Viisi tarinaa kulkee ihmiseltä toiselle. Jokainen askel kuuluu eri nahkoihin, joten kukaan kaupungissa ei tiedä koko tarinaa. Vain sinä tiedät.
 
 Kodin voi sisustaa majasta flyygeliin sen mukaan, mihin on varaa. Voit myös antaa viiden vuoden kulua: lapset kasvavat, työpaikat vaihtuvat, joku lähtee ja uusi ekaluokkalainen aloittaa koulun. Se, kenen unelmat ovat täyttyneet, vaikuttaa siihen, mitä kenestäkin tulee.
 
@@ -42,6 +46,9 @@ Puhelimella vasen peukalo kävelee ja oikea katselee. Peli tallentuu selaimeen.
 - `js/mini.js`: äänet ja pienoispelit
 - `js/koti.js`: esineet ja sisustaminen
 - `js/vuodet.js`: vuosien kuluminen ja ihmisten tulevaisuudet
+- `js/vuosi.js`: vuodenajat, juhlat, jää, uinti ja kausien tekemiset
+- `js/muut.js`: koira, vauva, taksinkuljettaja ja vanhempi kotona
+- `js/tarinat.js`: tarinat, jotka etenevät ihmistä vaihtamalla, ja torikeikka
 - `js/game.js`: pelin kulku, ohjaus ja tallennus
 
 Kaupunki ja ihmiset ovat keksittyjä.

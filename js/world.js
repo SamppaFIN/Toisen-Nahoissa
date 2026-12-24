@@ -9,6 +9,7 @@ let _seed = 7; const rnd = () => (_seed = (_seed * 16807) % 2147483647) / 214748
 
 const OBJ = [], COL = [], P = {}, WIN = [], SIGNS = [], LAMPS = [], BOTTLES = [];
 const scene = new THREE.Scene();
+const SEA = { cur: 'syksy', built: [], trees: [], grass: null, leaves: null, ground: null, water: null }; // vuodenajan vaihtuvat osat, ks. vuosi.js
 
 // ---------- Geometrian keräin: kaikki yhteen verkkoon, väri kärkiin ----------
 const flat = g => { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); return g; };
@@ -41,7 +42,7 @@ class Geo {
   sp(x, y, z, r, c, sx = 1, sy = 1, sz = 1) { return this.add(T.sph, x, y, z, r * sx, r * sy, r * sz, c); }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeBoundingSphere(); return g; }
   mesh(mat = M.world, cast = true) { const m = new THREE.Mesh(this.geo(), mat); m.castShadow = cast; m.receiveShadow = true; return m; }
-  put(cast = true) { const m = this.mesh(M.world, cast); m.matrixAutoUpdate = false; scene.add(m); return m; }
+  put(cast = true) { const m = this.mesh(M.world, cast); m.matrixAutoUpdate = false; scene.add(m); SEA.built.push(m); return m; }
 }
 const M = {
   world: new THREE.MeshLambertMaterial({ vertexColors: true }),
@@ -138,14 +139,14 @@ function groundY(x, z) { const l = lakeIn(x, z), o = outLoop(x, z); let y = o > 
 function terrain() {
   const n = 170, S = 620, g = new THREE.PlaneGeometry(S, S, n, n); g.rotateX(-PI / 2); g.translate(0, 0, 40);
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundY(p.getX(i), p.getZ(i)));
-  const f = g.toNonIndexed(); f.computeVertexNormals(); const q = f.attributes.position, cs = new Float32Array(q.count * 3);
+  const f = g.toNonIndexed(); f.computeVertexNormals(); const q = f.attributes.position, cs = new Float32Array(q.count * 3), kind = [];
   const gr = ['#7f9a4a', '#8aa24d', '#77923f', '#94a650'].map(C), fo = ['#8a7a3c', '#6d7f3a', '#a08a3e', '#5f7436'].map(C), sa = C('#d9c48f'), be = C('#5a6a52');
   for (let i = 0; i < q.count; i += 3) {
     const x = (q.getX(i) + q.getX(i + 1) + q.getX(i + 2)) / 3, z = (q.getZ(i) + q.getZ(i + 1) + q.getZ(i + 2)) / 3, l = lakeIn(x, z), k = Math.floor(rnd() * 4);
-    const c = l > 3 ? be : l > -2.6 ? sa : outLoop(x, z) > 6 ? fo[k] : gr[k], j = .94 + rnd() * .12;
+    const c = l > 3 ? be : l > -2.6 ? sa : outLoop(x, z) > 6 ? fo[k] : gr[k], j = .94 + rnd() * .12; kind.push([l > 3 ? 'be' : l > -2.6 ? 'sa' : outLoop(x, z) > 6 ? 'fo' : 'gr', k, j]);
     for (let m = 0; m < 3; m++) { cs[(i + m) * 3] = c.r * j; cs[(i + m) * 3 + 1] = c.g * j; cs[(i + m) * 3 + 2] = c.b * j; }
   }
-  f.setAttribute('color', new THREE.BufferAttribute(cs, 3)); const m = new THREE.Mesh(f, M.world); m.receiveShadow = true; scene.add(m);
+  f.setAttribute('color', new THREE.BufferAttribute(cs, 3)); const m = new THREE.Mesh(f, M.world); m.receiveShadow = true; scene.add(m); SEA.ground = { m, kind };
 }
 const water = { u: { t: { value: 0 }, sky: { value: new THREE.Color() }, deep: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color() }, fogC: { value: new THREE.Color() }, fogN: { value: 60 }, fogF: { value: 420 } } };
 function lake() {
@@ -159,10 +160,12 @@ function lake() {
     #include <tonemapping_fragment>
     #include <encodings_fragment>
     }` });
-  scene.add(new THREE.Mesh(g, m));
+  scene.add(SEA.water = new THREE.Mesh(g, m));
 }
 
 // ---------- Puut ----------
+M.tree = new THREE.MeshLambertMaterial({ vertexColors: true }); // lehvästö värjätään puittain, runko jää omanväriseksi
+M.tree.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', THREE.ShaderChunk.color_vertex.replace('vColor.xyz *= instanceColor.xyz;', 'vColor.xyz *= mix( vec3( 1.0 ), instanceColor.xyz, step( 0.79, color.b ) );')); };
 function trees() {
   const birch = new Geo(), spruce = new Geo(); // korkeus noin 6 ja 8
   birch.add(T.cyl6, 0, 2, 0, .13, 4, .13, '#eeeae0'); for (const y of [.7, 1.5, 2.2, 3]) birch.add(T.cyl6, 0, y, 0, .136, .12, .136, '#4a443e');
@@ -176,8 +179,8 @@ function trees() {
   fb.add(T.cyl6, 0, 2, 0, .15, 4, .15, '#d8d3c8').add(T0, 0, 4.7, 0, 1.6, 2.2, 1.6, '#ffffff').add(T0, .6, 3.9, .2, 1.15, 1.3, 1.15, '#ececec').add(T0, -.6, 4.2, -.3, 1.2, 1.4, 1.2, '#f6f6f6');
   fs.add(T.cyl6, 0, .6, 0, .18, 1.2, .18, '#6b4a33'); for (let i = 0; i < 3; i++) fs.add(T.cone, 0, 2.2 + i * 2.4, 0, 1.75 - i * .5, 3.4, 1.75 - i * .5, i % 2 ? '#ededed' : '#ffffff');
   const inst = (G, F0, list, cols) => {
-    const q = list.map(([x, z, s]) => { _q.setFromEuler(_e.set(0, rnd() * 6, 0)); return [new THREE.Matrix4().compose(_p.set(x, groundY(x, z) - .05, z), _q, _s.set(s, s * (.9 + rnd() * .25), s)), lin(cols[Math.floor(rnd() * cols.length)]), outLoop(x, z) > 26]; });
-    for (const far of [false, true]) { const l = q.filter(e => e[2] === far); if (!l.length) continue; const m = new THREE.InstancedMesh((far ? F0 : G).geo(), M.world, l.length); l.forEach((e, i) => { m.setMatrixAt(i, e[0]); m.setColorAt(i, e[1]); }); m.castShadow = !far; m.frustumCulled = false; scene.add(m); }
+    const q = list.map(([x, z, s]) => { _q.setFromEuler(_e.set(0, rnd() * 6, 0)); return [new THREE.Matrix4().compose(_p.set(x, groundY(x, z) - .05, z), _q, _s.set(s, s * (.9 + rnd() * .25), s)), Math.floor(rnd() * cols.length), outLoop(x, z) > 26]; });
+    for (const far of [false, true]) { const l = q.filter(e => e[2] === far); if (!l.length) continue; const m = new THREE.InstancedMesh((far ? F0 : G).geo(), M.tree, l.length); l.forEach((e, i) => { m.setMatrixAt(i, e[0]); m.setColorAt(i, lin(cols[e[1]])); }); m.castShadow = !far; m.frustumCulled = false; scene.add(m); SEA.trees.push({ m, far, birch: G === birch, k: l.map(e => e[1]) }); }
   };
   // rungon väri kerrotaan, joten lehdet värjätään instanssivärillä; koivuissa ruska
   inst(birch, fb, B, ['#f2b632', '#ffcf4a', '#e08a2c', '#d9622b', '#c9b23a', '#f5c542']); inst(spruce, fs, S, ['#3f6b46', '#35603f', '#4a7a4d', '#2f5a42']);
@@ -325,8 +328,8 @@ function town() {
   } G.put();
 
   // Puisto
-  G = new Geo(); { bench(G, puisto, 13, 28.4, 0); bench(G, puisto, 34, 28.4, 0); bench(G, puisto, 28.4, 38, PI / 2); bench(G, puisto, 12, 45.4, PI); bin(G, puisto, 15.6, 28.4); bin(G, puisto, 31, 28.6); const x = 19, z = 34; G.add(T.cyl, x, 1.6, z, .55, 3.2, .55, '#6b4a33'); G.add(T.cyl6, x + .9, 3.1, z, .2, 2, .2, '#6b4a33', 0, 0, -.9); G.add(T.cyl6, x - .8, 3.4, z + .2, .18, 1.9, .18, '#6b4a33', 0, 0, .8); for (const [a, b, c, r] of [[0, 5.4, 0, 2.4], [1.9, 4.6, .4, 1.7], [-1.8, 4.9, .5, 1.8], [.3, 4.7, -1.8, 1.7], [-.4, 6.9, .2, 1.6], [.4, 4.5, 1.8, 1.5]]) G.add(T.ico, x + a, b, z + c, r, r * .85, r, ['#d9822b', '#c9632b', '#e39b35'][Math.floor(rnd() * 3)]); col(x - .5, z - .5, x + .5, z + .5, 0, 4); obj('puu', puisto, x, z, 0, { ly: 2, dist: 1.1, reach: 2.4 }); spot(puisto, 'puu', x + 1.3, z + 1.2, PI / 4); spot(puisto, 'puu', x - 1.4, z + .9, -PI / 3);
-    lamp(G, 23, 29); lamp(G, 40, 29); lamp(G, 4.6, 34); lamp(G, 4.6, 45); for (let i = 0; i < 60; i++) { const a = rnd() * TAU, r = rnd() * 4.5; G.b(x + Math.cos(a) * r, .02, z + Math.sin(a) * r, .16, .01, .12, ['#d9822b', '#c9632b', '#f2c33a'][i % 3], rnd() * 3); } } G.put();
+  G = new Geo(); { bench(G, puisto, 13, 28.4, 0); bench(G, puisto, 34, 28.4, 0); bench(G, puisto, 28.4, 38, PI / 2); bench(G, puisto, 12, 45.4, PI); bin(G, puisto, 15.6, 28.4); bin(G, puisto, 31, 28.6); const x = 19, z = 34; G.add(T.cyl, x, 1.6, z, .55, 3.2, .55, '#6b4a33'); G.add(T.cyl6, x + .9, 3.1, z, .2, 2, .2, '#6b4a33', 0, 0, -.9); G.add(T.cyl6, x - .8, 3.4, z + .2, .18, 1.9, .18, '#6b4a33', 0, 0, .8); const oak = new Geo(); for (const [a, b, c, r] of [[0, 5.4, 0, 2.4], [1.9, 4.6, .4, 1.7], [-1.8, 4.9, .5, 1.8], [.3, 4.7, -1.8, 1.7], [-.4, 6.9, .2, 1.6], [.4, 4.5, 1.8, 1.5]]) oak.add(T.ico, x + a, b, z + c, r, r * .85, r, ['#ececec', '#dcdcdc', '#ffffff'][Math.floor(rnd() * 3)]); SEA.oak = oak.mesh(new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(SEA.oak); col(x - .5, z - .5, x + .5, z + .5, 0, 4); obj('puu', puisto, x, z, 0, { ly: 2, dist: 1.1, reach: 2.4 }); spot(puisto, 'puu', x + 1.3, z + 1.2, PI / 4); spot(puisto, 'puu', x - 1.4, z + .9, -PI / 3);
+    lamp(G, 23, 29); lamp(G, 40, 29); lamp(G, 4.6, 34); lamp(G, 4.6, 45); const ol = new Geo(); for (let i = 0; i < 60; i++) { const a = rnd() * TAU, r = rnd() * 4.5; ol.b(x + Math.cos(a) * r, .02, z + Math.sin(a) * r, .16, .01, .12, ['#d9822b', '#c9632b', '#f2c33a'][i % 3], rnd() * 3); } SEA.oakL = ol.mesh(M.world, false); scene.add(SEA.oakL); } G.put();
 
   // Laituri
   G = new Geo(); { for (let i = 0; i < 38; i++) G.b(0, -.04, 47 + i * .5, 3, .08, .44, i % 3 ? '#a98a66' : '#9b7c59'); for (let i = 0; i < 5; i++) for (const s of [-1.4, 1.4]) G.b(s, -2, 49 + i * 4, .16, 2.4, .16, '#6b543c'); G.b(0, -.04, 64.8, 7, .08, 3, '#a98a66'); for (const s of [-3.3, 3.3]) G.b(s, -2, 65.8, .16, 2.6, .16, '#6b543c');
@@ -413,7 +416,7 @@ function tufts(n) { // ruohotupot ja pudonneet lehdet nurmelle
   const G = new Geo(); for (const [x, z, r, h] of [[0, 0, .1, .26], [.09, .05, -.35, .2], [-.08, .04, .4, .22], [.02, -.08, .1, .18]]) G.add(T.cone, x, h / 2, z, .028, h, .028, '#ffffff', r, 0, r);
   const F2 = new Geo().b(0, 0, 0, .17, .012, .12, '#ffffff'), a = [], b = []; const ok = (x, z) => lakeIn(x, z) < -3 && !ROADS.some(r => x > r[0] - 2 && x < r[2] + 2 && z > r[1] - 2 && z < r[3] + 2) && !COL.some(c => c.y0 < 1 && x > c.x0 - .3 && x < c.x1 + .3 && z > c.z0 - .3 && z < c.z1 + .3) && !Object.values(P).some(p => p.w && Math.abs(x - p.x) < p.w / 2 + .3 && Math.abs(z - p.z) < p.d / 2 + .3) && !(z < -60 && Math.abs(x) < 33) && !(x > 100);
   for (let i = 0; i < n * 5 && a.length < n; i++) { const x = rnd() * 200 - 100, z = rnd() * 112 - 66; if (ok(x, z)) (i % 3 ? a : b).push([x, z]); } for (let i = 0; i < n / 6; i++) { const x = rnd() * 90 - 60, z = 131 + rnd() * 10; if (ok(x, z)) a.push([x, z]); }
-  for (const [g, l, cs, s0] of [[G, a, ['#8fae4f', '#a3b858', '#7a9a44', '#c2b45a'], 1], [F2, b, ['#e08a2c', '#f2b632', '#c9632b', '#d9a23a'], .9]]) { const m = new THREE.InstancedMesh(g.geo(), M.world, l.length); l.forEach(([x, z], i) => { const s = s0 * (.7 + rnd() * .9); m.setMatrixAt(i, _m.compose(_p.set(x, .01, z), _q.setFromEuler(_e.set(0, rnd() * 6, 0)), _s.set(s, s, s))); m.setColorAt(i, lin(cs[Math.floor(rnd() * 4)])); }); m.frustumCulled = false; m.receiveShadow = true; scene.add(m); }
+  for (const [g, l, cs, s0] of [[G, a, ['#8fae4f', '#a3b858', '#7a9a44', '#c2b45a'], 1], [F2, b, ['#e08a2c', '#f2b632', '#c9632b', '#d9a23a'], .9]]) { const m = new THREE.InstancedMesh(g.geo(), M.world, l.length); l.forEach(([x, z], i) => { const s = s0 * (.7 + rnd() * .9); m.setMatrixAt(i, _m.compose(_p.set(x, .01, z), _q.setFromEuler(_e.set(0, rnd() * 6, 0)), _s.set(s, s, s))); const k = Math.floor(rnd() * 4); m.setColorAt(i, lin(cs[k])); (m.userData.k = m.userData.k || []).push(k); }); m.frustumCulled = false; m.receiveShadow = true; scene.add(m); SEA[g === G ? 'grass' : 'leaves'] = m; }
 }
 function windows() {
   const mk = (list, mat) => { const pos = [], idx = []; for (const w of list) { const [ax, az] = rot(w.ry, w.w / 2, 0), b = pos.length / 3, y0 = w.y - w.h / 2, y1 = w.y + w.h / 2; pos.push(w.x - ax, y0, w.z - az, w.x + ax, y0, w.z + az, w.x + ax, y1, w.z + az, w.x - ax, y1, w.z - az); idx.push(b, b + 1, b + 2, b, b + 2, b + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; scene.add(m); };
@@ -447,12 +450,13 @@ function atmosphere(mobile) {
 }
 const _sv = new THREE.Vector3(), winDay = C('#8fb4c9'), winNight = C('#ffcf7a'), winDark = C('#1b2338'), rainC = C('#8b98a6');
 function setTime(h, px, py, pz, rain, inside) {
+  h = SEA.sun ? SEA.sun(h) : h;
   let i = 0; while (SKY[i + 1][0] < h) i++; const a = SKY[i], b = SKY[i + 1], t = (h - a[0]) / (b[0] - a[0]);
   sky.top.copy(a[1]).lerp(b[1], t); sky.hor.copy(a[2]).lerp(b[2], t); sky.sun.copy(a[3]).lerp(b[3], t); const si = lerp(a[4], b[4], t), hi = lerp(a[5], b[5], t), n = sky.night = 1 - smooth(5.4, 7.2, h) + smooth(18.4, 20.4, h);
   if (rain) { const g = rainC.clone().multiplyScalar(lerp(1, .12, n)); sky.top.lerp(g, rain * .75); sky.hor.lerp(g, rain * .7); }
   const day = h > 5.8 && h < 19.8, k = day ? (h - 5.8) / 14 : ((h < 12 ? h + 24 : h) - 19.8) / 10, el = Math.sin(k * PI) * .95 + .12, az = lerp(-1.35, 1.35, k); _sv.set(-Math.sin(az) * 1, el, .55 + .3 * Math.cos(az)).normalize();
   sky.u.sun.value.copy(_sv); sky.u.n.value = n * (1 - rain); sky.mesh.position.set(px, 0, pz); const s = lights.sun; s.color.copy(sky.sun); s.intensity = si * (1 - rain * .6); s.target.position.set(px, py, pz); s.position.set(px + _sv.x * 90, py + _sv.y * 90, pz + _sv.z * 90);
-  lights.hemi.color.copy(sky.top).lerp(sky.hor, .55).lerp(new THREE.Color(1, 1, 1), .35); lights.hemi.groundColor.set(inside ? 0xd6c8b4 : 0x8f7a5c).convertSRGBToLinear(); lights.hemi.intensity = hi * 1.25; scene.fog.color.copy(sky.hor); scene.fog.near = lerp(70, 25, rain); scene.fog.far = lerp(430, 230, rain);
+  lights.hemi.color.copy(sky.top).lerp(sky.hor, .55).lerp(new THREE.Color(1, 1, 1), .35); lights.hemi.groundColor.set(inside ? 0xd6c8b4 : SEA.cur === 'talvi' ? 0xb9c6d6 : SEA.cur === 'syksy' ? 0x8f7a5c : 0x7f8a5c).convertSRGBToLinear(); lights.hemi.intensity = hi * 1.25; scene.fog.color.copy(sky.hor); scene.fog.near = lerp(70, 25, rain); scene.fog.far = lerp(430, 230, rain);
   const u = water.u; u.sky.value.copy(sky.hor).lerp(sky.top, .45); u.deep.value.copy(C('#123f4a')).multiplyScalar(lerp(1, .22, n)); u.sun.value.copy(_sv); u.sunC.value.copy(sky.sun).multiplyScalar(si * (1 - rain)); u.fogC.value.copy(scene.fog.color); u.fogN.value = scene.fog.near + 40; u.fogF.value = scene.fog.far;
   M.winA.color.copy(winDay).lerp(winNight, n); M.winA.opacity = lerp(.28, .82, n); M.winB.color.copy(winDay).lerp(winDark, n); M.winB.opacity = lerp(.28, .7, n); M.fakeA.color.copy(winDay).multiplyScalar(.8).lerp(winNight, n); M.fakeB.color.copy(winDay).multiplyScalar(.62).lerp(winDark, n); M.lamp.color.setRGB(.7, .68, .62).lerp(winNight, n).multiplyScalar(lerp(1, 1.5, n)); life.cloudMat.color.copy(sky.hor).lerp(new THREE.Color(1, 1, 1), .5 * (1 - n)).multiplyScalar(lerp(1, .5, n) * (1 - rain * .35));
   if (inside) { lights.room.position.set(inside.x + clamp(px - inside.x, -inside.w / 4, inside.w / 4), inside.y + inside.h - .7, inside.z + clamp(pz - inside.z, -inside.d / 4, inside.d / 4)); lights.room.intensity = lerp(.35, .85, n); } else lights.room.intensity = 0;

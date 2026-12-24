@@ -68,7 +68,7 @@ function takeItem(rec) {
 }
 const comfort = id => S.items.reduce((a, r) => a + (r.pl === id ? ITEM[r.i].v : 0), 0);
 const cosy = v => v < 1 ? 'Ennallaan' : v < 5 ? 'Asuttu' : v < 11 ? 'Kodikas' : v < 20 ? 'Lämmin' : 'Oman näköinen';
-const canDeco = p => !!(p && roomNow && roomNow.id === p.home && p.home !== 'yomaja' && !S.act && !S.fly && !S.menu && !S.swing && !S.drive && !S.ride);
+const canDeco = p => !!(p && !p.beast && roomNow && roomNow.id === p.home && p.home !== 'yomaja' && !S.act && !S.fly && !S.menu && !S.swing && !S.drive && !S.ride);
 const recOf = r => ({ i: r.i, pl: r.pl, x: +r.x.toFixed(2), z: +r.z.toFixed(2), r: +r.r.toFixed(4) });
 
 // ---------- Kirpputori ----------

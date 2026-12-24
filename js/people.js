@@ -2,34 +2,36 @@
 'use strict';
 
 const PEOPLE = [], BY = {};
-const FLOOR = .06, WALK = 2.1;
+const FLOOR = .06, WALK = 2.1, headcount = () => PEOPLE.filter(p => !p.extra).length;
+const paceOf = p => p.beast === 'vauva' ? .7 : WALK * (p.age > 70 ? .72 : p.age < 13 ? 1.08 : 1);
 const PAL = { skin: ['#f2c6a5', '#e8b593', '#eec7ae', '#c98f6a', '#8a5a3c', '#6b4430'], hair: ['#2b211c', '#5b3d27', '#8a4f2a', '#c98a3e', '#d9c08c', '#a84a2a'], shirt: ['#4a6fa5', '#b8412f', '#5d7a52', '#c98f35', '#75507b', '#3f8f8a', '#d9704a', '#54607a'], pants: ['#3a3f55', '#4a443d', '#2f4a6b', '#5a4a58'] };
 const HS = { n: ['pitka', 'poninhanta', 'polkka', 'kiharat'], m: ['tukka', 'lyhyt', 'parta', 'tukka'], x: ['lyhyt', 'polkka', 'kiharat', 'pitka'] };
 const ROLE_LOOK = { hoitaja: { shirt: '#38b3a6', pants: '#38b3a6' }, kuski: { shirt: '#24457c', pants: '#1c2b46', hs: 'lakki' }, johtaja: { shirt: '#54607a', pants: '#2a2730' }, kassa: { shirt: '#2faa62' }, koditon: { shirt: '#5c6b52', pants: '#4a443d', hs: 'pipo' }, perija: { shirt: '#f0e6d2', pants: '#e9e2d6' }, toimisto: { shirt: '#c9d6e6', pants: '#3a3f55' } };
 
-function bodyHeight(p) { const a = p.age; return (a < 18 ? lerp(.98, 1.7, clamp((a - 4) / 13, 0, 1)) : a > 65 ? 1.66 - (a - 65) * .003 : 1.73) * (p.g === 'n' && a > 13 ? .965 : 1); }
+function bodyHeight(p) { const a = p.age; if (p.beast === 'vauva') return .76; return (a < 18 ? lerp(.98, 1.7, clamp((a - 4) / 13, 0, 1)) : a > 65 ? 1.66 - (a - 65) * .003 : 1.73) * (p.g === 'n' && a > 13 ? .965 : 1); }
 function initPerson(d) {
-  const R = ROLES[d.role], p = { ix: PEOPLE.length, x: 0, y: FLOOR, z: 0, yaw: 0, pitch: 0, pose: 'stand', path: [], at: null, plan: null, place: null, walk: 0, moving: false, moving0: 0, rel: {}, done: {}, visited: false, bottles: 0, returned: 0, think: R.think, ...d };
+  const R = ROLES[d.role], p = { ix: headcount(), x: 0, y: FLOOR, z: 0, yaw: 0, pitch: 0, pose: 'stand', path: [], at: null, plan: null, place: null, walk: 0, moving: false, moving0: 0, rel: {}, done: {}, visited: false, bottles: 0, returned: 0, think: R.think, ...d };
   p.job = p.job || R.job(p.g); p.h = bodyHeight(p); p.scale = p.h / 1.72; p.own = d.own || R.own; p.money = d.money ?? R.money[p.cls] ?? R.money[R.money.length - 1]; if (p.dream == null) p.dream = R.dream;
-  p.n = {}; for (const [k] of NEEDS) p.n[k] = clamp(R.base[k] + (Math.sin(p.ix * 7 + k.charCodeAt(0)) * 9), 8, 96); p.pace = WALK * (p.age > 70 ? .72 : p.age < 13 ? 1.08 : 1); p.bed = d.bed ?? p.ix;
+  p.n = {}; for (const [k] of NEEDS) p.n[k] = clamp(R.base[k] + (Math.sin(p.ix * 7 + k.charCodeAt(0)) * 9), 8, 96); p.pace = paceOf(p); p.bed = d.bed ?? p.ix;
   PEOPLE.push(p); BY[p.id] = p; makeBody(p); return p;
 }
 function generate(o) { // o: age g cls role name shift
-  const R = ROLES[o.role], k = PEOPLE.length * 13 + o.age, pick = a => a[k % a.length], look = ROLE_LOOK[o.role] || {}, col = ['#7fd0ff', '#ffb38a', '#b7e07a', '#e6a8ff', '#ffd66b', '#8ce0c8', '#ff9db0', '#b9b5ff'];
-  return initPerson({ id: o.id || 'k' + PEOPLE.length, name: o.name, age: o.age, g: o.g, cls: o.cls, role: o.role, home: o.home || (o.cls === 2 ? 'villa' : o.role === 'koditon' ? 'yomaja' : 'a5'), shift: o.shift, custom: o.custom, color: o.color || col[PEOPLE.length % 8], skin: o.skin || PAL.skin[(k * 5) % 6], hair: o.age > 62 ? '#dcd8d0' : o.hair || PAL.hair[(k * 3) % 6], hs: look.hs || pick(HS[o.g]), eye: ['#5a7d8f', '#5a4632', '#4f8f5b', '#3b2416'][k % 4], shirt: o.shirt || look.shirt || pick(PAL.shirt), pants: look.pants || pick(PAL.pants), glasses: k % 5 === 0 || o.age > 70,
+  const R = ROLES[o.role], N = headcount(), k = N * 13 + o.age, pick = a => a[k % a.length], look = ROLE_LOOK[o.role] || {}, col = ['#7fd0ff', '#ffb38a', '#b7e07a', '#e6a8ff', '#ffd66b', '#8ce0c8', '#ff9db0', '#b9b5ff'];
+  return initPerson({ id: o.id || 'k' + N, name: o.name, age: o.age, g: o.g, cls: o.cls, role: o.role, home: o.home || (o.cls === 2 ? 'villa' : o.role === 'koditon' ? 'yomaja' : 'a5'), shift: o.shift, custom: o.custom, color: o.color || col[N % 8], skin: o.skin || PAL.skin[(k * 5) % 6], hair: o.age > 62 ? '#dcd8d0' : o.hair || PAL.hair[(k * 3) % 6], hs: look.hs || pick(HS[o.g]), eye: ['#5a7d8f', '#5a4632', '#4f8f5b', '#3b2416'][k % 4], shirt: o.shirt || look.shirt || pick(PAL.shirt), pants: look.pants || pick(PAL.pants), glasses: k % 5 === 0 || o.age > 70,
     bio: `${o.age} vuotta, ${R.job(o.g).toLowerCase()}. ${['Rahaa on vähän ja aikaa vaihtelevasti.', 'Tavallinen elämä, jota kukaan ei ole ennen katsonut sisältä.', 'Rahaa riittää. Muusta ei osaa sanoa.'][o.cls]}` });
 }
 
 // ---------- Vartalo ----------
 function makeBody(p) {
-  const s = p.scale, kidH = p.age < 13 ? 1.28 : p.age < 16 ? 1.1 : 1, root = new THREE.Group(), g = p.group = root; root.rotation.order = 'YXZ'; const sk = p.skin, sh = p.shirt, pa = p.pants, dk = '#2a2521';
+  p.hat = p.bal = null; p.eyeF = 0; if (p.beast === 'koira') return makeDog(p);
+  const s = p.scale, kidH = p.beast ? 1.6 : p.age < 13 ? 1.28 : p.age < 16 ? 1.1 : 1, root = new THREE.Group(), g = p.group = root; root.rotation.order = 'YXZ'; const sk = p.skin, sh = p.shirt, pa = p.pants, dk = '#2a2521';
   const mk = f => { const G = new Geo(); f(G); return G.mesh(); };
   const body = mk(G => {
     const fat = p.age > 45 && p.g === 'm' ? 1.12 : 1; G.add(T.scyl, 0, .92, 0, .165 * fat, .2, .12, pa); G.sp(0, .95, 0, .17 * fat, pa, 1, .6, .74); G.add(T.scyl, 0, 1.16, 0, .178 * fat, .36, .118, sh); G.sp(0, 1.33, 0, .2, sh, 1.02, .55, .62); G.sp(0, 1.04, -.01, .175 * fat, sh, 1.03, .62, .74); G.add(T.scyl, 0, 1.43, .01, .052, .12, .052, sk);
     if (p.skirt) G.add(new THREE.CylinderGeometry(.17, .27, .46, 14).toNonIndexed(), 0, .72, 0, 1, 1, .86, pa);
     if (p.role === 'johtaja' || p.role === 'kuski') { G.b(0, 1.08, -.118, .1, .3, .02, '#f4f1ea'); if (p.g !== 'n') G.b(0, 1.08, -.13, .035, .27, .012, '#b8412f'); }
     if (p.id === 'helena') { G.add(T.scyl, 0, 1.13, .012, .19, .44, .118, '#2a2730'); G.b(0, 1.02, -.118, .1, .38, .02, sh); G.sp(.12, 1.32, -.115, .02, '#e8c33a'); }
-    if (p.role === 'kassa') G.b(0, .86, -.128, .27, .42, .02, '#f2f0e6'); if (p.id === 'reijo') { G.add(T.scyl, 0, .88, 0, .2, .3, .15, sh); G.b(0, 1.4, -.02, .22, .1, .2, '#a4503c'); } if (p.age < 13) { G.b(0, 1.1, .16, .28, .36, .14, p.id === 'aino' ? '#e0486e' : '#3f8fe0'); G.b(0, 1.06, .24, .2, .16, .05, '#f4f1ea'); } if (p.id === 'max') { G.sp(0, 1.4, .06, .13, sh, 1.1, .7, .9); G.b(0, 1.34, -.13, .02, .1, .01, '#fff'); }
+    if (p.role === 'kassa') G.b(0, .86, -.128, .27, .42, .02, '#f2f0e6'); if (p.id === 'reijo') { G.add(T.scyl, 0, .88, 0, .2, .3, .15, sh); G.b(0, 1.4, -.02, .22, .1, .2, '#a4503c'); } if (p.age < 13 && !p.beast) { G.b(0, 1.1, .16, .28, .36, .14, p.id === 'aino' ? '#e0486e' : '#3f8fe0'); G.b(0, 1.06, .24, .2, .16, .05, '#f4f1ea'); } if (p.id === 'max') { G.sp(0, 1.4, .06, .13, sh, 1.1, .7, .9); G.b(0, 1.34, -.13, .02, .1, .01, '#fff'); }
     if (p.role === 'hoitaja') G.b(-.09, 1.22, -.128, .07, .09, .01, '#fff');
   });
   const head = mk(G => {
@@ -44,30 +46,33 @@ function makeBody(p) {
   const arm = e => { const a = new THREE.Group(); a.position.set(e * .215, 1.365, 0); a.add(mk(G => { const sl = p.id === 'helena' ? '#2a2730' : sh; G.sp(0, -.01, 0, .062, sl); G.add(T.scyl, 0, -.15, 0, .047, .28, .047, sl); })); const f = new THREE.Group(); f.position.y = -.285; f.add(mk(G => { const lg = p.role === 'hoitaja' || p.age < 13 ? sk : p.id === 'helena' ? '#2a2730' : sh; G.sp(0, 0, 0, .046, lg); G.add(T.scyl, 0, -.1, 0, .037, .2, .037, lg); G.add(T.scyl, 0, -.21, 0, .03, .05, .03, sk); G.sp(0, -.265, -.005, .043, sk, .72, 1.25, 1); G.sp(-e * .03, -.25, -.025, .016, sk, 1, 1.9, 1); })); a.add(f); a.f = f; return a; };
   const leg = e => { const a = new THREE.Group(); a.position.set(e * .088, .88, 0); a.add(mk(G => { const c = p.skirt ? sk : pa; G.add(T.scyl, 0, -.2, 0, .073, .42, .076, c); G.sp(0, -.42, 0, .066, c); })); const f = new THREE.Group(); f.position.y = -.42; f.add(mk(G => { G.add(T.scyl, 0, -.19, 0, .055, .38, .057, p.skirt ? sk : pa); G.sp(0, -.41, -.045, .062, p.age < 13 ? '#e0486e' : dk, .85, .7, 1.75); })); a.add(f); a.f = f; return a; };
   const aL = arm(-1), aR = arm(1), lL = leg(-1), lR = leg(1); g.add(body, head, aL, aR, lL, lR); g.scale.setScalar(s); if (p.age > 74) { body.rotation.x = -.09; }
-  p.b = { body, head, aL, aR, lL, lR }; p.eyeL = 1.565 + .02 * kidH; p.phone = mk(G => G.b(0, -.3, -.05, .075, .15, .012, '#17171c').b(0, -.29, -.058, .066, .13, .002, '#9fd3ea')); p.phone.visible = false; aR.f.add(p.phone);
-  scene.add(g);
+  p.b = { body, head, aL, aR, lL, lR }; p.eyeU = 1.565 + .02 * kidH; p.eyeL = p.crawl ? .34 / s : p.eyeU; if (p.crawl) p.eyeF = .27; p.phone = mk(G => G.b(0, -.3, -.05, .075, .15, .012, '#17171c').b(0, -.29, -.058, .066, .13, .002, '#9fd3ea')); p.phone.visible = false; aR.f.add(p.phone);
+  scene.add(g); if (winter()) hatOn(p);
 }
 
 // Asento joka kuvalla. first = pelaaja on tämän ihmisen sisällä
 const HIDE = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 function setInside(p, on) { const h = p.b.head; h.material = on ? HIDE : M.world; }
 function poseBody(p, dt, act, first) {
+  if (p.beast === 'koira') return poseDog(p, dt, act, first);
   const g = p.group, b = p.b, s = p.scale, k = Math.min(1, dt * 9), w = p.moving ? 1 : 0; p.walk += dt * p.moving0 * 3.4 / s; const sw = Math.sin(p.walk), t = performance.now() / 1000 + p.ix;
   let lx = 0, la = 0, tl = [sw * .62 * w, -sw * .62 * w], shn = [Math.max(0, -Math.cos(p.walk)) * -.9 * w, Math.max(0, Math.cos(p.walk)) * -.9 * w], ar = [-sw * .5 * w, sw * .5 * w], fo = [.18 + .15 * w, .18 + .15 * w], y = p.y, x = p.x, z = p.z, rx = 0;
   if (p.pose === 'sit') { y = p.y + (p.sy ?? .46) - .88 * s + .07; const dangling = (p.sy ?? .46) < .2; tl = [1.5, 1.5]; shn = dangling ? [-1.35, -1.35] : [-1.45, -1.45]; ar = [.5, .5]; fo = [.75, .75]; }
   if (p.pose === 'lie') { rx = PI / 2; y = p.y + (p.sy ?? .55) + .1; const [ax, az] = rot(p.byaw ?? p.yaw, 0, -.86 * s); x += ax; z += az; ar = [.1, .1]; }
+  const crawl = p.crawl && p.pose === 'stand'; if (crawl) { const c = sw * .38 * w; rx = -1.35; tl = [1.35 + c, 1.35 - c]; shn = [-1.5, -1.5]; ar = [1.75 - c, 1.75 + c]; fo = [.1, .1]; y += .29 * s; const [ax, az] = rot(p.byaw ?? p.yaw, 0, .86 * s); x += ax; z += az; }
   if (act === 'phone' || p.usePhone) { ar[1] = 1.05; fo[1] = 1.15; } if (act === 'work') { ar = [1 + Math.sin(t * 5) * .12, 1 + Math.cos(t * 5) * .12]; fo = [.7, .7]; } if (act === 'play') { ar = [.9 + Math.sin(t * 7) * .1, .7]; fo = [1.2, 1.5 + Math.sin(t * 9) * .25]; } if (act === 'hold') { ar = [1.2, 1.2]; fo = [.35, .35]; } if (act === 'wave') { ar[1] = 2.7 + Math.sin(t * 9) * .25; } if (act === 'rope') { ar = [1.7, 1.7]; fo = [.9, .9]; }
   const set = (o, v) => o.rotation.x += (v - o.rotation.x) * k; set(b.lL, tl[0]); set(b.lR, tl[1]); set(b.lL.f, shn[0]); set(b.lR.f, shn[1]); set(b.aL, ar[0]); set(b.aR, ar[1]); set(b.aL.f, fo[0]); set(b.aR.f, fo[1]); b.aL.rotation.z = act === 'rope' ? -.1 : -.07; b.aR.rotation.z = -b.aL.rotation.z; p.phone.visible = act === 'phone' || !!p.usePhone;
   if (p.fix) { x = p.fix.x; y = p.fix.y; z = p.fix.z; } if (p.jump) { y += Math.abs(Math.sin(t * 7)) * .22; } g.position.set(x, y + Math.abs(sw) * .025 * w, z); g.rotation.set(rx, p.pose === 'stand' || p.pose === 'sit' ? (p.byaw ?? p.yaw) : (p.byaw ?? p.yaw), 0); if (p.tilt) g.rotation.x = p.tilt;
-  if (!first) { const bl = Math.sin(t * .7) > .995; b.head.scale.y = b.head.scale.x * (bl ? .985 : 1); let hy = Math.sin(t * .31) * .28, hp = p.usePhone ? -.35 : 0; if (p.look) { hy = clamp(Math.atan2(Math.sin(p.look - (p.byaw ?? p.yaw)), Math.cos(p.look - (p.byaw ?? p.yaw))), -1.1, 1.1); hp = p.lookP || 0; } b.head.rotation.y += (hy - b.head.rotation.y) * k * .5; b.head.rotation.x += (hp - b.head.rotation.x) * k * .5; }
+  if (!first) { const bl = Math.sin(t * .7) > .995; b.head.scale.y = b.head.scale.x * (bl ? .985 : 1); let hy = Math.sin(t * .31) * .28, hp = p.usePhone ? -.35 : crawl ? 1.1 : 0; if (p.look) { hy = clamp(Math.atan2(Math.sin(p.look - (p.byaw ?? p.yaw)), Math.cos(p.look - (p.byaw ?? p.yaw))), -1.1, 1.1); hp = p.lookP || 0; } b.head.rotation.y += (hy - b.head.rotation.y) * k * .5; b.head.rotation.x += (hp - b.head.rotation.x) * k * .5; }
 }
 
 // ---------- Päivärytmi ----------
 function planOf(p) {
   if (!p._plan) { let q = p.housed && p.role === 'koditon' ? HOUSE.plan : ROLES[p.role].plan; if (p.shift) { const w = q.find(e => e[3]); q = [[0, 'H:bed', 'Nukkuu'], [8, 'H:table', 'Aamupala'], [9.4, 'puisto:penkki', 'Ulkona ennen iltavuoroa'], [11.6, 'kahvila:poyta', 'Lounas'], [p.shift, w[1], 'Iltavuoro', 1], [21.6, 'H:sofa', 'Jalat ylös'], [23.2, 'H:bed', 'Nukkumaan']]; } p._plan = q; }
-  return p._plan;
+  return seaPlan(p, p._plan);
 }
-function planAt(p, h) { const q = planOf(p); let r = q[0]; for (const e of q) if (e[0] <= h) r = e; return r; }
+function planBase(p, h) { const q = planOf(p); let r = q[0]; for (const e of q) if (e[0] <= h) r = e; return r; }
+const planAt = (p, h) => gigFor(p) || festFor(p, h) || planBase(p, h);
 function planNext(p, h) { return planOf(p).find(e => e[0] > h) || planOf(p)[0]; }
 function resolve(p, target) {
   let [pl, key] = target.split(':'); if (pl === 'H') pl = p.home; if (pl === 'juna') return { train: true }; const place = P[pl], sp = place.spots, arr = sp[key] || sp.sofa || sp.table || sp.penkki || Object.values(sp)[0]; const st = key === 'bed' ? p.bed : p.ix;
@@ -110,6 +115,7 @@ const mood = p => { let m = 0; for (const [k] of NEEDS) m += Math.min(p.n[k], 70
 
 // Silmäpari piirrettynä: valintaruutu ja puhekuplat
 function eyes(p, w = 300, h = 100, pre = 'e', shut) {
+  if (p.beast === 'koira') return dogEyes(p, w, h);
   const o = p.age > 60 ? 1 : 0, k = p.age < 13 ? 1.18 : p.age < 20 ? 1.05 : o ? .84 : .95, id = pre + p.id, hr = p.hair, br = o ? '#b9b4ac' : p.hs === 'lakki' || p.hs === 'pipo' ? '#8f8a84' : hr, dark = parseInt(p.skin.slice(1, 3), 16) < 160, ln = dark ? 'rgba(20,8,4,.45)' : 'rgba(110,50,30,.34)', th = p.g === 'm' ? 8 : p.age < 13 ? 4 : 5.5;
   const eye = (x, e) => { const W = 34 * k, H = 17 * k * (o ? .8 : 1), y = 58, d = `M${x - W} ${y}Q${x} ${y - H * 1.75} ${x + W} ${y - 2 * e}Q${x} ${y + H * 1.45} ${x - W} ${y}Z`; if (shut) return `<path d="M${x - W} ${y}Q${x} ${y + H * 1.5} ${x + W} ${y - 2 * e}M${x - W * .55} ${y + H * .62}l-4 7M${x} ${y + H * .8}v8M${x + W * .55} ${y + H * .6}l4 7" fill="none" stroke="${dark ? '#1c0f0a' : '#4a2a20'}" stroke-width="3" stroke-linecap="round"/><path d="M${x - W} ${y - 6}Q${x} ${y - H * 1.7} ${x + W} ${y - 6}" fill="none" stroke="${ln}" stroke-width="2.5"/><path d="M${x - W} ${y - 26 * k}Q${x} ${y - 38 * k} ${x + W} ${y - 26 * k}" fill="none" stroke="${br}" stroke-width="${th}" stroke-linecap="round"/>`; return `<clipPath id="${id + e}"><path d="${d}"/></clipPath><path d="${d}" fill="#fdf9f3"/><g clip-path="url(#${id + e})"><g class="iris"><circle cx="${x}" cy="${y - 1}" r="${15 * k}" fill="${p.eye}"/><circle cx="${x}" cy="${y - 1}" r="${15 * k}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2.5"/><circle cx="${x}" cy="${y - 1}" r="${6.8 * k}" fill="#120c0a"/><circle cx="${x + 5}" cy="${y - 7}" r="${3.6 * k}" fill="#fff"/></g><path d="M${x - W} ${y - 24}h${W * 2}v12q-${W} -14 -${W * 2} 0z" fill="rgba(60,20,10,.2)"/></g><path d="M${x - W} ${y}Q${x} ${y - H * 1.75} ${x + W} ${y - 2 * e}" fill="none" stroke="${dark ? '#1c0f0a' : '#4a2a20'}" stroke-width="${p.g === 'n' && p.age > 14 ? 4 : 2.6}" stroke-linecap="round"/><path d="M${x - W * .8} ${y - H * 1.15}Q${x} ${y - H * 2} ${x + W * .85} ${y - H * 1.05}" fill="none" stroke="${ln}" stroke-width="2"/><path d="M${x - 33 * k} ${y - 31 + (e > 0 ? 0 : 3)}Q${x} ${y - 44} ${x + 33 * k} ${y - 31 + (e > 0 ? 3 : 0)}" fill="none" stroke="${br}" stroke-width="${th}" stroke-linecap="round"/>` + (o || p.age > 48 ? `<path d="M${x + e * 42} ${y - 4}l${e * 13} -7M${x + e * 42} ${y + 2}l${e * 15} 1M${x + e * 41} ${y + 8}l${e * 12} 7M${x - 22} ${y + 21}q22 11 44 0" fill="none" stroke="${ln}" stroke-width="2" stroke-linecap="round"/>` : '') + (p.id === 'sanna' || p.id === 'helena' || p.id === 'reijo' ? `<path d="M${x - 20} ${y + 19}q20 8 40 0" fill="none" stroke="${ln}" stroke-width="3"/>` : ''); };
   let top = ''; if (p.hs === 'lakki') top = `<path d="M0 0h300v14q-150 26 -300 0z" fill="#111c30"/>`; else if (p.hs === 'pipo') top = `<path d="M0 0h300v15H0z" fill="#8d3b2a"/><path d="M0 9h300" stroke="#a4503c" stroke-width="8" stroke-dasharray="7 4"/>`; else if (['tukka', 'letit', 'polkka', 'pitka', 'lyhyt'].includes(p.hs)) top = `<path d="M0 0h300v${p.hs === 'polkka' ? 40 : 12}Q240 ${p.hs === 'tukka' ? 34 : 8} 178 9Q120 ${p.hs === 'lyhyt' ? 34 : 6} 60 18Q24 26 0 ${p.hs === 'polkka' || p.hs === 'pitka' ? 62 : 30}z" fill="${hr}"/>`; else top = `<path d="M0 0h300v12Q150 -8 0 12z" fill="${hr}"/>`;

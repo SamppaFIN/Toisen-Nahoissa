@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Toisen nahoissa</title>
-<meta name="claude:search" content="Suomenkielinen 3D-elämäpeli selaimessa: elämäsimulaattori ensimmäisestä persoonasta, vähän kuin Sims mutta ihmisen sisältä. Astut pikkukaupungin asukkaan nahkoihin ja vaihdat ihmisestä toiseen: lapsi, junankuljettaja, toimitusjohtaja, koditon, hoitaja. Ikä, sukupuoli ja varallisuus muuttavat sitä, mitä näet ja mitä voit tehdä. Ruskan sävyinen low poly -kaupunki, juna, pienoispelejä ja sisäinen ääni. Oman kodin voi sisustaa, ja vuosien kuluessa lapset kasvavat ja ihmisten asema muuttuu.">
+<meta name="claude:search" content="Suomenkielinen 3D-elämäpeli selaimessa: elämäsimulaattori ensimmäisestä persoonasta, vähän kuin Sims mutta ihmisen sisältä. Astut pikkukaupungin asukkaan nahkoihin ja vaihdat ihmisestä toiseen: lapsi, junankuljettaja, toimitusjohtaja, koditon, hoitaja. Ikä, sukupuoli ja varallisuus muuttavat sitä, mitä näet ja mitä voit tehdä. Mukana on myös kylän koira, vauva ja taksinkuljettaja. Low poly -kaupungissa vuodenajat vaihtuvat, jäällä luistellaan, järvessä uidaan ja torilla juhlitaan joulua, vappua ja sadonkorjuuta. Viisi tarinaa etenee vain ihmistä vaihtamalla. Juna, pienoispelejä ja sisäinen ääni. Oman kodin voi sisustaa, ja vuosien kuluessa lapset kasvavat ja ihmisten asema muuttuu.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Newsreader:ital,opsz,wght@1,6..72,400..600&display=swap">
@@ -25,6 +25,7 @@
     <div id="speed"><button id="sp0" aria-label="Tauko"><i class="ps"></i></button><button id="sp1" aria-label="Tavallinen nopeus"><i class="pl"></i></button><button id="sp3" aria-label="Kelaa"><i class="pl"></i><i class="pl"></i></button><button id="snd" aria-label="Ääni">Ääni</button></div>
     <div id="purse"></div>
     <button id="now" aria-label="Mitä nyt kuuluisi tehdä"></button>
+    <div id="tale" hidden></div>
   </div>
   <div id="intro"></div>
   <div id="bottom">
@@ -49,9 +50,10 @@
   <div id="hero"><h1>Toisen nahoissa</h1><p id="lead">Sama kaupunki, monta elämää. Valitse silmäpari ja katso, miltä päivä näyttää sieltä.</p></div>
   <div id="lowlid"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V2Q500 150 1000 2V120Z"/></svg>
     <div id="list">
-      <div id="filters"></div>
       <p id="loading">Kaupunkia rakennetaan…</p>
+      <div id="sea"></div>
       <div id="log"></div>
+      <div id="filters"></div>
       <div id="grid"></div>
       <p id="foot">Kaupunki ja ihmiset ovat keksittyjä. Peli tallentuu tähän selaimeen. <button id="reset">Aloita kaupunki alusta</button></p>
     </div>
@@ -68,6 +70,9 @@
 <script src="js/mini.js"></script>
 <script src="js/koti.js"></script>
 <script src="js/vuodet.js"></script>
+<script src="js/vuosi.js"></script>
+<script src="js/muut.js"></script>
+<script src="js/tarinat.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
