@@ -172,7 +172,7 @@ const NIMET = {
 
 // ---------- Tilanneajatukset: sama hetki, eri pää ----------
 const kid = p => p.age < 13, teen = p => p.age >= 13 && p.age < 18, adult = p => p.age >= 18, old = p => p.age >= 65;
-const c0 = p => p.cls === 0, c1 = p => p.cls === 1, c2 = p => p.cls === 2, is = (...r) => p => r.includes(p.role) || r.includes(p.id);
+const c0 = p => p.cls === 0, c1 = p => p.cls === 1, c2 = p => p.cls === 2, is = (...r) => p => r.includes(p.role) || !p.changed && r.includes(p.id); // changed: kasvanut eri ihmiseksi
 const all = () => true;
 
 const SITUATION = {
@@ -253,7 +253,7 @@ const V = {
     ['Tee läksyt', kid, { mini: 'visa-lapsi', d: 40, n: { o: -6, i: 4 }, p: 'sit', ev: 'laksyt', t: 'Kertotaulu on laulu, jos sen laulaa.' }],
     ['Striimaa', is('lukio'), { mini: 'kuva', d: 60, n: { o: 26, i: 10, s: 4 }, p: 'sit', ev: 'video', t: 'Moikka kaikki, mitä kuuluu, mitä kuuluu.' }],
     ['Lue pääsykokeisiin', is('kassa'), { mini: 'visa-laakis', d: 90, n: { o: 30, e: -10 }, p: 'sit', ev: 'opiskelu', t: 'Mitokondrio on solun voimalaitos. Kuka on minun?' }],
-    ['Maksa laskut', p => adult(p) && !c2(p), { d: 20, n: { o: 14, i: -8 }, m: p => p.id === 'sanna' ? -61.4 : -38, p: 'sit', ev: 'laskut', t: 'Eräpäivä oli eilen. Eilen oli tilipäivää edeltävä päivä.' }],
+    ['Maksa laskut', p => adult(p) && !c2(p), { d: 20, n: { o: 14, i: -8 }, m: p => p.id === 'sanna' ? -61.4 : p.housed ? -12 : -38, p: 'sit', ev: 'laskut', t: 'Eräpäivä oli eilen. Eilen oli tilipäivää edeltävä päivä.' }],
     ['Lähetä työhakemus', is('tyoton'), { mini: 'visa-sposti', d: 60, n: { o: 24 }, p: 'sit', ev: 'opiskelu', t: 'Olen joustava, oma-aloitteinen ja väsynyt.' }],
     ['Kirjoita päiväkirjaa', all, { d: 20, n: { o: 10, i: 6 }, p: 'sit', t: 'Tänään olin joku.' }]],
   shower: ['Suihku',
@@ -402,7 +402,8 @@ const V = {
     ['Ruoki sorsat', all, { d: 15, n: { i: 12, s: 8, o: 10 }, ev: 'sorsat', t: 'Kauraa, ei pullaa. Tuo pieni saa aina viimeisenä, joten heitän sille ensin.' }],
     ['Nimeä sorsat', kid, { d: 10, n: { i: 18, o: 12 }, t: 'Pertti, Pertti, Pertti ja Helmiina.' }]],
   erkki: ['Erkki',
-    ['Istu Erkin viereen', all, { d: 30, n: { o: 40, s: 20, i: 10 }, p: 'sit', ev: 'erkki', t: '"Kahvi ei läikkynyt tänäänkään", hän sanoo. Ei niin.' }]],
+    ['Istu heidän viereensä', p => p.id !== 'elma', { d: 30, n: { o: 30, s: 24, i: 10 }, p: 'sit', t: 'Penkillä on tilaa kolmelle. Kukaan ei sano mitään. Kahvi tuoksuu.' }],
+    ['Istu Erkin viereen', p => p.id === 'elma', { d: 30, n: { o: 40, s: 20, i: 10 }, p: 'sit', ev: 'erkki', t: '"Kahvi ei läikkynyt tänäänkään", hän sanoo. Ei niin.' }]],
   puu: ['Vanha tammi',
     ['Kiipeä puuhun', p => p.age < 16, { d: 15, n: { i: 22, o: 24, e: -8, p: -8 }, climb: 1, t: 'Täältä näkee sinne, missä huominen on.' }],
     ['Nojaa runkoon', p => p.age >= 16, { d: 10, n: { o: 14, i: 6 }, t: 'Se on seissyt tässä kaikkien läpi.' }],

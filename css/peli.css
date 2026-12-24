@@ -108,6 +108,18 @@ kbd{font:600 13px/1 "Familjen Grotesk",sans-serif;border:1px solid currentColor;
 .stitches i{width:25px;height:26px;background:var(--me);clip-path:polygon(0 0,50% 45%,100% 0,100% 55%,50% 100%,0 55%)}.stitches .loose{opacity:.55;transform:rotate(9deg)}.stitches .off{background:#ff5a4a}
 #talk .strip svg{height:clamp(64px,13vh,96px)}
 @media(min-width:560px){#talk .opts{grid-template-columns:1fr 1fr}#talk .say{min-height:1.4em}}
+.wares{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.wares button{display:grid;gap:1px;align-content:start;text-align:left;border-radius:14px;background:var(--lid2);padding:0 12px 11px;overflow:hidden;line-height:1.22}
+.wares button:hover{background:#5a1a2a}
+.wares canvas{width:calc(100% + 24px);margin:0 -12px 7px;aspect-ratio:3/2;background:#e9d3c4;display:block}
+.wares b{font-size:16px;font-weight:600}
+.wares span{font-weight:700;color:var(--me)}
+.wares small{font-size:14px;color:var(--dim)}
+.wares .no{opacity:.5}
+.news{margin:8px 0 16px;padding:0;list-style:none;display:grid;gap:8px;font-size:16px;line-height:1.35}
+.news li{padding-left:18px;position:relative}
+.news li::before{content:"";position:absolute;left:0;top:.45em;width:8px;height:8px;border-radius:50%;background:var(--me)}
+#log .memo0{color:var(--dim)}
 .memo{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;width:100%}
 .memo button{height:52px;border-radius:12px;background:var(--lid2);overflow:hidden}
 .memo span{display:block;opacity:0}.memo .up span{opacity:1}.memo svg{width:100%;height:52px;display:block}
@@ -171,9 +183,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--me)}
 .touch #stick,.touch #hop{display:block}
 .touch #hop{position:absolute;right:calc(14px + var(--r));bottom:calc(126px + var(--b))}
 .touch kbd,.touch #dot{display:none}
+.touch #deco{position:absolute;right:92px;bottom:106px;white-space:nowrap}
 @media(max-width:760px){
   #tl{width:176px}#who svg{height:44px}#who b{font-size:16px}#needs{padding:7px 10px 9px;gap:4px 9px}
   #tr{max-width:178px}#clock b{font-size:22px}#speed button{min-width:40px;padding:0 9px}#purse{font-size:16px;padding:5px 12px}#now{padding:7px 11px}
+  #toast{top:calc(232px + var(--t));width:max-content}
   #thought{font-size:20px}
   #intro h2{font-size:42px}
   #intro{bottom:auto;top:262px}

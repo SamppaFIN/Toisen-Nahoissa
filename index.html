@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Toisen nahoissa</title>
-<meta name="claude:search" content="Suomenkielinen 3D-elämäpeli selaimessa: elämäsimulaattori ensimmäisestä persoonasta, vähän kuin Sims mutta ihmisen sisältä. Astut pikkukaupungin asukkaan nahkoihin ja vaihdat ihmisestä toiseen: lapsi, junankuljettaja, toimitusjohtaja, koditon, hoitaja. Ikä, sukupuoli ja varallisuus muuttavat sitä, mitä näet ja mitä voit tehdä. Ruskan sävyinen low poly -kaupunki, juna, pienoispelejä ja sisäinen ääni.">
+<meta name="claude:search" content="Suomenkielinen 3D-elämäpeli selaimessa: elämäsimulaattori ensimmäisestä persoonasta, vähän kuin Sims mutta ihmisen sisältä. Astut pikkukaupungin asukkaan nahkoihin ja vaihdat ihmisestä toiseen: lapsi, junankuljettaja, toimitusjohtaja, koditon, hoitaja. Ikä, sukupuoli ja varallisuus muuttavat sitä, mitä näet ja mitä voit tehdä. Ruskan sävyinen low poly -kaupunki, juna, pienoispelejä ja sisäinen ääni. Oman kodin voi sisustaa, ja vuosien kuluessa lapset kasvavat ja ihmisten asema muuttuu.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Newsreader:ital,opsz,wght@1,6..72,400..600&display=swap">
@@ -32,7 +32,7 @@
     <div id="acts"></div>
     <div id="drive" hidden></div>
   </div>
-  <div id="br"><button id="auto">Anna elämän viedä <kbd>F</kbd></button><button id="swap">Vaihda ihmistä <kbd>Q</kbd></button></div>
+  <div id="br"><button id="deco" hidden>Sisusta kotia <kbd>B</kbd></button><button id="auto">Anna elämän viedä <kbd>F</kbd></button><button id="swap">Vaihda ihmistä <kbd>Q</kbd></button></div>
   <div id="stick"><i></i></div>
   <button id="hop" aria-label="Hyppää">Hyppää</button>
   <div id="dot"></div>
@@ -58,6 +58,7 @@
   </div>
 </main>
 <section id="maker" class="sheet tall" hidden></section>
+<section id="shop" class="sheet tall" hidden></section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>')</script>
@@ -65,6 +66,8 @@
 <script src="js/world.js"></script>
 <script src="js/people.js"></script>
 <script src="js/mini.js"></script>
+<script src="js/koti.js"></script>
+<script src="js/vuodet.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
