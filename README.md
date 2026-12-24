@@ -6,13 +6,15 @@ Ikä, sukupuoli ja asema vaikuttavat siihen, mitä voit tehdä, mihin on varaa, 
 
 ## Pelaaminen
 
+**[Pelaa selaimessa](https://samppafin.github.io/Toisen-Nahoissa/)**
+
 Peli ei tarvitse asennusta eikä käännösvaihetta. Se on tavallinen verkkosivu, joka hakee three.js-kirjaston ja fontit verkosta.
 
 ```
 python3 -m http.server 8000
 ```
 
-Avaa sitten http://localhost:8000.
+Avaa sitten http://localhost:8000. Jokainen push `main`-haaraan julkaisee pelin GitHub Pagesiin.
 
 | Näppäin | Toiminto |
 | --- | --- |
