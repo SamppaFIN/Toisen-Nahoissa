@@ -32,7 +32,7 @@ function mallit(taakse) {
   return RX[taakse] = l.sort((x, y) => y[3] - x[3]);
 }
 function raha(s, taakse) { return LANG === 'en' ? taakse ? s.replace(/€([\d,]+)(\.\d\d)?/g, (_, a, b) => a.replace(/,/g, '\u00a0') + (b ? ',' + b.slice(1) : '') + ' €') : s.replace(/(\d[\d\u00a0]*)(,\d\d)? €/g, (_, a, b) => '€' + a.replace(/\u00a0/g, ',') + (b ? '.' + b.slice(1) : '')) : taakse ? s.replace(/(\d)\.(\d{3}) €/g, '$1\u00a0$2 €') : s.replace(/(\d)\u00a0(\d{3}) €/g, '$1.$2 €'); }
-const PIENI = /^\{0\} vuotta, |työnsä: \{1\}|Ammatti: \{1\}|^Ensimmäinen sana oli/; let SUKU = ''; // SUKU: kenen ammatista on puhe
+const PIENI = /^\{0\} vuotta, |työnsä: \{1\}|Ammatti: \{1\}|sai töitä: \{1\}|ylennyksen: \{1\}|^Ensimmäinen sana oli/; let SUKU = ''; // SUKU: kenen ammatista on puhe
 function kaanna(s, taakse = false, d = 0, jaa = true) { // koko teksti, valmis malli tai peräkkäiset lauseet
   if (!SANA || typeof s !== 'string' || !/\p{L}/u.test(s)) return s; if (taakse && !TAKA) { TAKA = Object.create(null); for (const k in SANA) if (!(SANA[k] in TAKA)) TAKA[SANA[k]] = k.split('¦')[0]; }
   const m = KM[taakse] = KM[taakse] || new Map(), id = s + '¦' + SUKU + jaa; if (m.has(id)) return m.get(id); let r = taakse ? TAKA[s] : SUKU && SANA[s + '¦' + SUKU] || SANA[s];

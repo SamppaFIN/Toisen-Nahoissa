@@ -28,7 +28,7 @@ function hourRows(p) {
 // Vuoro valmis: r = { h otsikko, x teksti, li ajatukset, sc onnistuminen 0–1, to kenen päähän voi hypätä, pay valmis palkka }
 function jobDone(r) {
   const p = S.me, j = S.job, a = j.a, sc = clamp(r.sc, 0, 1); jobStop(); S.t += Math.max(0, (a.d || 0) - (S.t - j.t0)); for (const k in a.n || {}) p.n[k] = clamp(p.n[k] + a.n[k] * (a.n[k] < 0 ? 1 : .35 + .65 * sc), 0, 100);
-  const v = r.pay ?? (a.pay ? payOf(p, a, sc) : 0); if (v && r.pay == null) p.money += v; if (v) A.coin(); S.worked = true; if (sc >= .45) ev(p, a.ev); sc > .6 ? A.ok() : A.bad();
+  const v = r.pay ?? (a.pay ? payOf(p, a, sc) : 0); if (v && r.pay == null) p.money += v; if (v) A.coin(); S.worked = true; if (a.pay || r.pay != null) hyvaVuoro(p, sc); if (sc >= .45) ev(p, a.ev); sc > .6 ? A.ok() : A.bad();
   S.hold++; if (document.pointerLockElement) document.exitPointerLock(); const e = $('card'), to = (r.to || []).filter(Boolean).slice(0, 2); e.hidden = false;
   e.innerHTML = `<h2>${esc(r.h)}</h2><p class="res">${esc(r.x)}</p>${v ? `<p class="sub">${fi`Sinulle jäi ${eur(v)}.`}</p>` : ''}${r.li && r.li.length ? `<ul class="puoli">${r.li.map(([l, w, t]) => `<li class="${w > 0 ? 'y' : w < 0 ? 'n' : ''}"><small>${esc(l)}</small>${esc(t)}</li>`).join('')}</ul>` : ''}${hourRows(p)}${to.length ? `<div class="half">${to.map(([q, t]) => `<button class="pickbtn" data-q="${q.id}">${esc(t || fi('Kuule, mitä ajatteli: ') + first(q))}</button>`).join('')}</div>` : ''}<div class="opts" style="margin-top:8px"><button class="k"><b>1</b>${fi`Jatka tätä elämää`}</button></div>`;
   e.querySelectorAll('[data-q]').forEach(b => b.onclick = () => enter(BY[b.dataset.q])); e.querySelector('.k').onclick = closeSheets; save();

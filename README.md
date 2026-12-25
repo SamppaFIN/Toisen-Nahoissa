@@ -12,6 +12,8 @@ Jokaisella on oma käsityksensä jokaisesta, eikä se ole sama molempiin suuntii
 
 Työvuorot tehdään omin käsin. Taksia ajetaan kaupungin kaduilla, ja takapenkin tunnelman näkee peilistä. Hoitajalla on neljä potilasta ja kaksi kättä, opettaja rauhoittaa luokan katseellaan ja palaverissa on pysyttävä hereillä, koska kohta joku kysyy. Vuoron jälkeen näkee, mitä muut kaupungissa saivat samasta tunnista. Taksin kyytiin pääsee myös takapenkille.
 
+Asema ei ole pysyvä. Vuokra maksetaan joka kolmas päivä. Jos rahat eivät riitä, voi pyytää lainaa ystävältä, ottaa pikavipin, hakea tukea tai jättää kirjeen avaamatta. Kolmas kirje on häätö. Kolme väliin jäänyttä vuoroa vie työn, kolme hyvää tuo ylennyksen, ja uuteen työhön pääsee haastattelun kautta. Lotto voi tehdä kassasta rikkaan ja yksi puhelu rikkaasta tavallisen. Kun asema vaihtuu, vaihtuu myös se, mitä muut sinussa näkevät. Häätölistan ja säästölistan allekirjoittaa toimitusjohtaja, ja hänenkin nahkoihinsa pääsee.
+
 Viisi tarinaa kulkee ihmiseltä toiselle. Jokainen askel kuuluu eri nahkoihin, joten kukaan kaupungissa ei tiedä koko tarinaa. Vain sinä tiedät.
 
 Kodin voi sisustaa majasta flyygeliin sen mukaan, mihin on varaa. Voit myös antaa viiden vuoden kulua: lapset kasvavat, työpaikat vaihtuvat, joku lähtee ja uusi ekaluokkalainen aloittaa koulun. Se, kenen unelmat ovat täyttyneet, vaikuttaa siihen, mitä kenestäkin tulee.
@@ -38,6 +40,7 @@ Avaa sitten http://localhost:8000. Jokainen push `main`-haaraan julkaisee pelin 
 | F | Anna elämän viedä |
 | C | Oma elämä: unelma ja päivän kulku |
 | V | Ihmiset: kuka on mielessä, ja mitä tiedät heistä |
+| R tai rahasumma | Raha: vuokra, velat, palkka ja mihin ne riittävät |
 | B | Sisusta kotia (kun olet kotona), R kääntää esinettä |
 | Välilyönti | Hyppää |
 | P, M | Tauko, ääni |
@@ -65,6 +68,7 @@ Peli alkaa selaimen kielellä, jos se on suomi, englanti tai saksa, ja muuten en
 - `js/tarinat.js`: tarinat, jotka etenevät ihmistä vaihtamalla, ja torikeikka
 - `js/suhteet.js`: keskustelut, tunteet, seura, salaisuudet ja treffit
 - `js/tyot.js`: työvuorot, ajettava taksi ja reitinhaku
+- `js/raha.js`: vuokra, velat, työn menetys, haastattelut, lotto ja aseman vaihtuminen
 - `js/game.js`: pelin kulku, ohjaus ja tallennus
 
 ## Käännökset
