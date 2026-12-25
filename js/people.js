@@ -72,7 +72,7 @@ function planOf(p) {
   return seaPlan(p, p._plan);
 }
 function planBase(p, h) { const q = planOf(p); let r = q[0]; for (const e of q) if (e[0] <= h) r = e; return r; }
-const planAt = (p, h) => gigFor(p) || festFor(p, h) || planBase(p, h);
+const planAt = (p, h) => p.early && S.t < p.early.u ? p.early.e : gigFor(p) || festFor(p, h) || planBase(p, h);
 function planNext(p, h) { return planOf(p).find(e => e[0] > h) || planOf(p)[0]; }
 function resolve(p, target) {
   let [pl, key] = target.split(':'); if (pl === 'H') pl = p.home; if (pl === 'juna') return { train: true }; const place = P[pl], sp = place.spots, arr = sp[key] || sp.sofa || sp.table || sp.penkki || Object.values(sp)[0]; const st = key === 'bed' ? p.bed : p.ix;

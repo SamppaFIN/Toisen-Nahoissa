@@ -62,12 +62,11 @@ Object.assign(LINES_ROLE, { taksi: { hi: { '*': 'Päivää. Mihin mennään?' },
 
 // ---------- Teot ----------
 const napTime = () => hour() >= 19.5 || hour() < 5;
-QUIZ['visa-taksi'] = { title: 'Takapenkillä', mk: () => [['Asiakas huokaisee ja katsoo ikkunasta.', 'Laita radio hiljemmalle', ['Kysy, mikä vaivaa', 'Kerro säästä']], ['"Olen myöhässä junasta."', 'Aja Myllytien kautta, soita Veikolle', ['Kerro, että seuraava menee tunnin päästä', 'Aja täysiä']], ['Mies tärisee kravatissaan: "Työhaastattelu."', '"Hengitä. He pelkäävät myös."', ['"Onnea, tarvitset sitä"', 'Kysy palkkaa']], ['Vanha rouva etsii kukkaroaan jo toista minuuttia.', 'Pysäytä mittari', ['Naputa rattia', 'Tarjoudu odottamaan maksua vastaan']], ['Nuori itkee takapenkillä, ei sano osoitetta.', 'Aja järven ympäri ja ojenna nenäliina', ['Kysy osoitetta uudestaan', 'Pyydä poistumaan']], ['"Puhutpa hyvin suomea."', '"Kiitos, niin sinäkin."', ['Ole hiljaa', '"Olen asunut täällä kauemmin kuin sinä olet elänyt"']], ['Humalainen haluaa grillille, joka suljettiin 2009.', 'Aja sen ohi ja pysähdy hetkeksi', ['Sano, ettei sitä ole', 'Aja kotiin kysymättä']]] };
 Object.assign(V, { taksi: ['Taksitolppa',
-  ['Aja keikka', is('taksi'), { mini: 'visa-taksi', d: 50, pay: .3, n: { s: 14, e: -8, o: 18 }, p: 'sit', ev: 'taksikeikka', t: 'Ovi kiinni. Yksi tarina lisää, enkä kerro sitä kenellekään.' }],
+  ['Aja keikka', is('taksi'), { mini: 'ajo' }],
   ['Vie joku kotiin ilmaiseksi', is('taksi'), { d: 40, n: { s: 20, o: 14, i: 12 }, p: 'sit', ev: 'ilmaiseksi', fx: 'kyyti' }],
   ['Odota keikkaa ja lue lehteä', is('taksi'), { d: 30, n: { e: 10, i: 8, o: -4 }, p: 'sit', t: 'Uutisissa sillat ovat huonossa kunnossa. Tiedän, miten ne korjattaisiin.' }],
-  ['Taksilla huvilarantaan', p => p.age > 15 && p.role !== 'taksi', { go: 'villaranta', d: 6, m: -14, t: '"Huvilarantaan. Asutteko siellä?" Peilissä yksi kulmakarva nousee.' }], ['Taksilla toimistolle', p => p.age > 15 && p.role !== 'taksi', { go: 'toimisto', d: 4, m: -9, t: 'Matka on neljäsataa metriä. Kumpikaan ei sano mitään.' }],
+  ['Ota taksi', p => p.age > 6 && p.role !== 'taksi' && !!driverAt(), { mini: 'kyyti' }], ['Taksilla huvilarantaan', p => p.age > 15 && p.role !== 'taksi' && !driverAt(), { go: 'villaranta', d: 6, m: -14, t: '"Huvilarantaan. Asutteko siellä?" Peilissä yksi kulmakarva nousee.' }], ['Taksilla toimistolle', p => p.age > 15 && p.role !== 'taksi' && !driverAt(), { go: 'toimisto', d: 4, m: -9, t: 'Matka on neljäsataa metriä. Kumpikaan ei sano mitään.' }],
   ['Kysy, montako nappia siinä on', kid, { d: 5, n: { i: 18, s: 10 }, t: 'Sain painaa vilkkua! Se sanoo naks-naks-naks!' }], ['Kysy lyhintä reittiä mihin vain', p => old(p) || is('koditon')(p), { d: 10, n: { s: 20, i: 8 }, t: 'Väittelimme Myllytiestä. Se oli päivän paras kymmenminuuttinen.' }]] });
 SFX.kyyti = p => { const q = pickR(PEOPLE.filter(o => o !== p && !o.beast && !o.driving && (o.cls === 0 || o.age > 70))); if (!q) return; const f = fxCtx(p); f.n(q, { e: 16, s: 14, i: 8 }); f.rel(p, q, 10); f.echo(q, `${first(p)} ajoi minut kotiin ja sammutti mittarin ensimmäisessä risteyksessä.`); say(`${first(q)} yritti maksaa. Kolme kertaa. Sanoin, että laite on rikki.`, 'now'); };
 V.sofa.push(['Istu liikkumatta, vauva nukkuu sylissä', is('kotona'), { d: 60, n: { s: 22, i: 8, e: 14, o: -6 }, p: 'sit', t: 'Käsi puutui kaksikymmentä minuuttia sitten. En ole ikinä liikkunut vähemmän.' }]);
@@ -175,9 +174,9 @@ Object.assign(FUT, {
   ],
   iida: [{ a: 36, role: 'toimisto', cls: 1, job: 'Osastopäällikkö', pay: 240, look: { shirt: '#c9d6e6', pants: '#3a3f55' }, bio: 'Johtaa taas kahtatoista. Se on helpompaa kuin yhden johtaminen, hän sanoo, ja kahvi on kuumaa.', news: 'Iida Laine palasi töihin ja nukkui ensimmäisenä päivänä kokoushuoneessa. Kukaan ei herättänyt.' }],
 });
-// Taksitolppa aseman edessä
+// Taksitolppa aseman edessä. Itse auto on tyot.js:ssä, koska se liikkuu.
 function buildTaxi() {
-  const pl = place('taksi', 'Taksitolppa', { out: 1 }), G = new Geo(), x = -8.5, z = -49.4; car(G, x, z, PI / 2, '#f4f1ea'); G.b(x - .25, 1.34, z, .28, .16, .62, '#ffd23f'); G.b(x, .5, z + .89, 1.9, .16, .02, '#ffd23f'); G.b(x, .5, z - .89, 1.9, .16, .02, '#ffd23f'); G.cy(x - 3.4, 0, z + 2.2, .05, 2.5, '#3a4048'); G.b(x - 3.4, 2.2, z + 2.2, .7, .36, .06, '#ffd23f'); block(x, 0, z, PI / 2, 1.8, 4.2, 1.4); col(x - 3.5, z + 2.1, x - 3.3, z + 2.3);
+  const pl = place('taksi', 'Taksitolppa', { out: 1 }), G = new Geo(), x = -8.5, z = -49.4; G.cy(x - 3.4, 0, z + 2.2, .05, 2.5, '#3a4048'); G.b(x - 3.4, 2.2, z + 2.2, .7, .36, .06, '#ffd23f'); col(x - 3.5, z + 2.1, x - 3.3, z + 2.3);
   const o = obj('taksi', pl, x, z, PI / 2, { mode: 'seat', sy: .34, ly: 1.9, nospot: 1, reach: 2.9 }); o.alt = { x: x - .3, z: z + 1.45, yaw: 0, pose: 'stand', sy: 0 }; spot(pl, 'tolppa', x + 1.6, z + 1.5, PI); spot(pl, 'tolppa', x - 1.8, z + 1.5, PI); G.put();
   SIGNS.push({ text: 'TAKSI', x: x - 3.4, y: 2.38, z: z + 2.24, w: .66, h: .3, ry: 0, bg: '#ffd23f', fg: '#17171c', font: '800 74px "Familjen Grotesk",sans-serif' });
 }

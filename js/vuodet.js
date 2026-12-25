@@ -88,7 +88,7 @@ function newcomer() {
   const p = generate(rec); p.rec = rec; p.ix = Math.max(...PEOPLE.map(q => q === p ? 0 : q.ix)) + 1; if (par) { p.home = par.home; par.kids = (par.kids || 0) + 1; par.mut = 1; for (const v of [par, pariOf(par)]) if (v) { feel(v, p, 95); feel(p, v, 92); } } else if (cls < 2) p.home = freeHome(); p.echoes = []; p.mut = 1; p.bio = (par ? `Vanhempi: ${par.name}. ` : 'Muutti juuri kaupunkiin. ') + 'On jo huomannut, että koulun kiipeilytelineellä on joku.'; return pickR([`${name} aloitti koulun${par ? '' : ' uutena oppilaana'} ja kysyi heti, miksi telineellä on lohikäärme.`, `${name} on ekaluokalla. Reppu on isompi kuin kantaja.`, `${name} menetti ensimmäisen hampaansa ja sai siitä kaksi euroa.`]);
 }
 function passYears(n = 5) { // palauttaa uutiset; ensimmäisenä oma
-  const me = S.me, news = [], gone = []; S.year += n; if (train.driver) { const d = train.driver; leaveCab(d); d.plan = null; } if (S.place) cancelPlace(); let mine = '';
+  const me = S.me, news = [], gone = []; if (S.job) jobStop(); taxiHome(); S.year += n; if (train.driver) { const d = train.driver; leaveCab(d); d.plan = null; } if (S.place) cancelPlace(); let mine = '';
   for (const p of [...PEOPLE]) p.age += n;
   for (const p of [...PEOPLE]) {
     p.mut = 1; if (p.age >= 90 || p.age >= 87 && p !== me && Math.random() < .5) { const t = LAST[p.id] || `${p.name} on poissa. Torin penkillä pidettiin hetki yksi paikka vapaana.`; if (p === me) mine = t; else news.unshift(t); gone.push(p); continue; }

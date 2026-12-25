@@ -8,6 +8,8 @@ Vuodenajat vaihtuvat kolmen päivän välein, ja jokaisen viimeisenä päivänä
 
 Jokaisella on oma käsityksensä jokaisesta, eikä se ole sama molempiin suuntiin. Yksi pitää huumorista, toinen hiljaisuudesta, eikä kukaan sano ääneen, kun jokin menee pieleen. Keskustelun jälkeen voit hypätä toisen päähän ja kuulla saman hetken sieltä. Sen jälkeen tiedät, miten hänelle kannattaa puhua. Ystävän voi pyytää mukaan kävelylle tai kylään, salaisuuden voi pitää tai kertoa eteenpäin (kaupunki puhuu siitä sitten), ja aikuiset voivat käydä treffeillä ja muuttaa yhteen.
 
+Työvuorot tehdään omin käsin. Taksia ajetaan kaupungin kaduilla, ja takapenkin tunnelman näkee peilistä. Hoitajalla on neljä potilasta ja kaksi kättä, opettaja rauhoittaa luokan katseellaan ja palaverissa on pysyttävä hereillä, koska kohta joku kysyy. Vuoron jälkeen näkee, mitä muut kaupungissa saivat samasta tunnista. Taksin kyytiin pääsee myös takapenkille.
+
 Viisi tarinaa kulkee ihmiseltä toiselle. Jokainen askel kuuluu eri nahkoihin, joten kukaan kaupungissa ei tiedä koko tarinaa. Vain sinä tiedät.
 
 Kodin voi sisustaa majasta flyygeliin sen mukaan, mihin on varaa. Voit myös antaa viiden vuoden kulua: lapset kasvavat, työpaikat vaihtuvat, joku lähtee ja uusi ekaluokkalainen aloittaa koulun. Se, kenen unelmat ovat täyttyneet, vaikuttaa siihen, mitä kenestäkin tulee.
@@ -37,8 +39,11 @@ Avaa sitten http://localhost:8000. Jokainen push `main`-haaraan julkaisee pelin 
 | B | Sisusta kotia (kun olet kotona), R kääntää esinettä |
 | Välilyönti | Hyppää |
 | P, M | Tauko, ääni |
+| L | Lopeta työvuoro |
 
-Puhelimella vasen peukalo kävelee ja oikea katselee. Peli tallentuu selaimeen.
+Taksissa W on kaasu, S jarru ja pakki, A ja D ohjaavat, välilyönti on käsijarru ja H töötti. Palaverissa välilyönti räpäyttää silmiä.
+
+Puhelimella vasen peukalo kävelee ja ajaa, oikea katselee. Peli tallentuu selaimeen.
 
 ## Tiedostot
 
@@ -53,6 +58,7 @@ Puhelimella vasen peukalo kävelee ja oikea katselee. Peli tallentuu selaimeen.
 - `js/muut.js`: koira, vauva, taksinkuljettaja ja vanhempi kotona
 - `js/tarinat.js`: tarinat, jotka etenevät ihmistä vaihtamalla, ja torikeikka
 - `js/suhteet.js`: keskustelut, tunteet, seura, salaisuudet ja treffit
+- `js/tyot.js`: työvuorot, ajettava taksi ja reitinhaku
 - `js/game.js`: pelin kulku, ohjaus ja tallennus
 
 Kaupunki ja ihmiset ovat keksittyjä.
