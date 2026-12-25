@@ -46,7 +46,7 @@ kbd{font:600 13px/1 "Familjen Grotesk",sans-serif;border:1px solid currentColor;
 .ps{width:11px;height:13px;border-left:4px solid;border-right:4px solid}
 #purse{background:var(--pane);border-radius:14px;padding:6px 14px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 #now{background:var(--pane);border-radius:14px;padding:8px 14px;font-size:14px;line-height:1.3;text-align:right;display:flex;gap:10px;align-items:center}
-#now b{display:block;font-size:16px}
+#now b{display:block;font-size:16px}#now b,#tale b{hyphens:auto;overflow-wrap:break-word;min-width:0}#now>*,#tale>*{min-width:0}
 #now svg{flex:none;width:26px;height:26px;fill:var(--me)}
 #now.done svg{opacity:0}
 #tale{background:var(--ink);color:#2a0b13;border-radius:14px;padding:8px 14px;font-size:14px;line-height:1.3;display:flex;gap:10px;align-items:center}
@@ -208,6 +208,8 @@ kbd{font:600 13px/1 "Familjen Grotesk",sans-serif;border:1px solid currentColor;
 #tales button:disabled{cursor:default;opacity:.65}
 #tales b{font-size:17px}
 #tales small{font-size:15px;color:var(--p)}
+#menu .seg#kieli{position:absolute;z-index:1;top:calc(12px + var(--t));right:calc(14px + var(--r));width:auto;order:0}
+#kieli button{min-height:44px;padding:0 14px;font-size:16px;flex:none}
 #toplid{height:calc(clamp(84px,17vh,150px) + var(--t));background:linear-gradient(var(--lid),var(--lid)) 0 0/100% 34% no-repeat;position:relative}
 #toplid svg{position:absolute;left:0;top:33%;width:100%;height:72%;display:block}
 #toplid path,#lowlid>svg path{fill:var(--lid)}
@@ -253,7 +255,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--me)}
 #tyo .sub{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 #tyo .lop{position:absolute;right:8px;bottom:7px;min-height:36px;padding:0 10px;border-radius:10px;background:rgba(253,238,232,.13);font-size:14px;font-weight:600}
 #tyo .aika{height:6px;border-radius:3px;background:rgba(253,238,232,.16);overflow:hidden}#tyo .aika i{display:block;height:100%;width:100%;background:var(--me);border-radius:3px}#tyo .kiire i{background:#ff7a6a}
-#tyo em{font-style:normal;font-size:15px;padding:4px 10px;border-radius:10px;border:2px dashed rgba(253,238,232,.35);color:var(--dim);margin-right:6px;white-space:nowrap}#tyo em.on{border:2px solid var(--me);background:var(--me);color:#23070e;font-weight:700}
+#tyo #kd{min-width:0;overflow:hidden;white-space:nowrap}#tyo em{font-style:normal;font-size:15px;padding:4px 10px;border-radius:10px;border:2px dashed rgba(253,238,232,.35);color:var(--dim);margin-right:6px;white-space:nowrap}#tyo em.on{border:2px solid var(--me);background:var(--me);color:#23070e;font-weight:700}
 #tyo .haly{flex:1;height:12px;border-radius:6px;background:rgba(253,238,232,.16);overflow:hidden}#tyo .haly i{display:block;height:100%;background:var(--ink);border-radius:6px}#tyo .haly .paha{background:#ff7a6a}
 #tyo .peili{margin:-10px -14px 0;border-radius:0;height:62px;overflow:hidden}#tyo .peili svg{display:block;width:100%;height:62px;transform:scaleX(-1)}
 #tyo .pl{border:0;margin:0;font-size:17px;line-height:1.28;min-height:1.28em;text-wrap:balance}
@@ -276,7 +278,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--me)}
 .touch #deco{position:absolute;right:92px;bottom:106px;white-space:nowrap}
 @media(max-width:760px){
   #tl{width:176px}#who svg{height:44px}#who b{font-size:16px}#needs{padding:7px 10px 9px;gap:4px 9px}
-  #tr{max-width:178px}#clock b{font-size:22px}#speed button{min-width:40px;padding:0 9px}#purse{font-size:16px;padding:5px 12px}#now,#tale{padding:7px 11px}
+  #tr{max-width:178px}#clock{padding:8px 11px;gap:7px}#clock b{font-size:20px}#clock span{font-size:13px;white-space:nowrap}#speed button{min-width:40px;padding:0 9px}#purse{font-size:16px;padding:5px 12px}#now,#tale{padding:7px 11px}
   .seg{width:100%;order:3}.seg button{flex:1;padding:0 4px}#sea p{flex:1 1 150px}#filters button{flex:1 1 44%;padding:0 6px}
   #toast{top:calc(322px + var(--t));width:max-content}#acts button.tale em{display:none}
   #thought{font-size:20px}
@@ -290,6 +292,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--me)}
   .duuni #purse{display:none}#tyo{top:calc(128px + var(--t));width:calc(100vw - 24px)}.duuni #toast{top:calc(282px + var(--t))}
   .sheet{padding:16px 16px 18px}.strip{margin:-16px -16px 12px}
 }
+@media(max-width:760px) and (min-height:780px){#intro{top:378px}}
 @media(min-width:761px) and (max-width:1000px){#tyo{top:calc(96px + var(--t));width:min(380px,46vw)}}
 @media(max-height:520px){.duuni #br{display:none}#needs{display:none}#hero{height:44vh}.touch #bottom{bottom:16px;width:min(420px,44vw)}#now,#tale{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

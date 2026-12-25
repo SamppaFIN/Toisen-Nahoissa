@@ -1,6 +1,8 @@
 # Toisen nahoissa
 
-Suomenkielinen 3D-elämäpeli selaimessa: vähän kuin Sims, mutta olet ihmisen sisällä. Valitset silmäparin ja katsot Koivurantaa sen ihmisen päästä. Voit milloin tahansa siirtyä toisen nahkoihin, ja edellinen jatkaa omaa päiväänsä ilman sinua.
+*In English: "In Someone Else's Skin", a first-person life sim in the browser. Auf Deutsch: "In fremder Haut", eine Lebenssimulation im Browser. The game runs in Finnish, English and German; pick the language in the top corner of the menu.*
+
+3D-elämäpeli selaimessa suomeksi, englanniksi ja saksaksi: vähän kuin Sims, mutta olet ihmisen sisällä. Valitset silmäparin ja katsot Koivurantaa sen ihmisen päästä. Voit milloin tahansa siirtyä toisen nahkoihin, ja edellinen jatkaa omaa päiväänsä ilman sinua.
 
 Ikä, sukupuoli ja asema vaikuttavat siihen, mitä voit tehdä, mihin on varaa, mitä huomaat ja mitä muut sinulle sanovat. Lapsi keinuu ja näkee lohikäärmeen, junankuljettaja ajaa junaa, toimitusjohtaja tekee päätöksiä, joiden seuraukset voi käydä katsomassa toisten nahoista, ja koditon kerää pulloja. Nahkoja on muillakin: Nappi-koira haistaa, mitä ihmiset jättävät sanomatta, ja yksivuotias Toivo opettelee kävelemään.
 
@@ -45,9 +47,13 @@ Taksissa W on kaasu, S jarru ja pakki, A ja D ohjaavat, välilyönti on käsijar
 
 Puhelimella vasen peukalo kävelee ja ajaa, oikea katselee. Peli tallentuu selaimeen.
 
+Peli alkaa selaimen kielellä, jos se on suomi, englanti tai saksa, ja muuten englanniksi. Kielen voi vaihtaa valikon yläkulmasta kesken pelin, ja tallennus säilyy. Suora linkki tietyn kieliseen peliin: `?lang=fi`, `?lang=en` tai `?lang=de`.
+
 ## Tiedostot
 
 - `index.html`, `css/peli.css`: sivu ja ulkoasu
+- `js/kieli.js`: kielen valinta ja tekstien kääntäminen
+- `js/kieli-en.js`, `js/kieli-de.js`: englannin- ja saksankieliset tekstit
 - `js/data.js`: ihmiset, ammatit, repliikit, teot ja tapahtumat
 - `js/world.js`: kaupunki, juna, valo ja sää
 - `js/people.js`: vartalot, päivärytmit ja liikkuminen
@@ -60,5 +66,14 @@ Puhelimella vasen peukalo kävelee ja ajaa, oikea katselee. Peli tallentuu selai
 - `js/suhteet.js`: keskustelut, tunteet, seura, salaisuudet ja treffit
 - `js/tyot.js`: työvuorot, ajettava taksi ja reitinhaku
 - `js/game.js`: pelin kulku, ohjaus ja tallennus
+
+## Käännökset
+
+Koodin tekstit ovat suomeksi, ja `fi('Hyppää')` hakee niille käännöksen. Jos käännös puuttuu, peli näyttää suomenkielisen tekstin.
+
+- Muuttujat menevät käännökseen numeroina: ``fi`Tänään on ${x}.` `` etsii avaimen `Tänään on {0}.`
+- Jos sama suomen sana kääntyy eri paikoissa eri tavoin, avaimeen lisätään tarkenne: `fi('vauva', 'näkö')` etsii ensin avaimen `vauva¦näkö`.
+- Jos muutat suomenkielistä tekstiä koodissa, muuta sama avain myös `kieli-en.js`- ja `kieli-de.js`-tiedostoissa.
+- Tallennus on aina suomeksi, joten kielen voi vaihtaa kesken pelin.
 
 Kaupunki ja ihmiset ovat keksittyjä.

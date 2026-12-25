@@ -2,6 +2,7 @@
 'use strict';
 
 const PEOPLE = [], BY = {};
+const ikaTyo = p => fi`${p.age} v, ${lc(p.job)}`; // 42 v, junankuljettaja
 const FLOOR = .06, WALK = 2.1, headcount = () => PEOPLE.filter(p => !p.extra).length;
 const paceOf = p => p.beast === 'vauva' ? .7 : WALK * (p.age > 70 ? .72 : p.age < 13 ? 1.08 : 1);
 const PAL = { skin: ['#f2c6a5', '#e8b593', '#eec7ae', '#c98f6a', '#8a5a3c', '#6b4430'], hair: ['#2b211c', '#5b3d27', '#8a4f2a', '#c98a3e', '#d9c08c', '#a84a2a'], shirt: ['#4a6fa5', '#b8412f', '#5d7a52', '#c98f35', '#75507b', '#3f8f8a', '#d9704a', '#54607a'], pants: ['#3a3f55', '#4a443d', '#2f4a6b', '#5a4a58'] };
@@ -18,7 +19,7 @@ function initPerson(d) {
 function generate(o) { // o: age g cls role name shift
   const R = ROLES[o.role], N = headcount(), k = N * 13 + o.age, pick = a => a[k % a.length], look = ROLE_LOOK[o.role] || {}, col = ['#7fd0ff', '#ffb38a', '#b7e07a', '#e6a8ff', '#ffd66b', '#8ce0c8', '#ff9db0', '#b9b5ff'];
   return initPerson({ id: o.id || 'k' + N, name: o.name, age: o.age, g: o.g, cls: o.cls, role: o.role, home: o.home || (o.cls === 2 ? 'villa' : o.role === 'koditon' ? 'yomaja' : 'a5'), shift: o.shift, custom: o.custom, color: o.color || col[N % 8], skin: o.skin || PAL.skin[(k * 5) % 6], hair: o.age > 62 ? '#dcd8d0' : o.hair || PAL.hair[(k * 3) % 6], hs: look.hs || pick(HS[o.g]), eye: ['#5a7d8f', '#5a4632', '#4f8f5b', '#3b2416'][k % 4], shirt: o.shirt || look.shirt || pick(PAL.shirt), pants: look.pants || pick(PAL.pants), glasses: k % 5 === 0 || o.age > 70,
-    bio: `${o.age} vuotta, ${R.job(o.g).toLowerCase()}. ${['Rahaa on vähän ja aikaa vaihtelevasti.', 'Tavallinen elämä, jota kukaan ei ole ennen katsonut sisältä.', 'Rahaa riittää. Muusta ei osaa sanoa.'][o.cls]}` });
+    bio: fi`${o.age} vuotta, ${lc(R.job(o.g))}. ${[fi('Rahaa on vähän ja aikaa vaihtelevasti.'), fi('Tavallinen elämä, jota kukaan ei ole ennen katsonut sisältä.'), fi('Rahaa riittää. Muusta ei osaa sanoa.')][o.cls]}` });
 }
 
 // ---------- Vartalo ----------
@@ -68,7 +69,7 @@ function poseBody(p, dt, act, first) {
 
 // ---------- Päivärytmi ----------
 function planOf(p) {
-  if (!p._plan) { let q = p.housed && p.role === 'koditon' ? HOUSE.plan : ROLES[p.role].plan; if (p.shift) { const w = q.find(e => e[3]); q = [[0, 'H:bed', 'Nukkuu'], [8, 'H:table', 'Aamupala'], [9.4, 'puisto:penkki', 'Ulkona ennen iltavuoroa'], [11.6, 'kahvila:poyta', 'Lounas'], [p.shift, w[1], 'Iltavuoro', 1], [21.6, 'H:sofa', 'Jalat ylös'], [23.2, 'H:bed', 'Nukkumaan']]; } p._plan = q; }
+  if (!p._plan) { let q = p.housed && p.role === 'koditon' ? HOUSE.plan : ROLES[p.role].plan; if (p.shift) { const w = q.find(e => e[3]); q = [[0, 'H:bed', fi('Nukkuu')], [8, 'H:table', fi('Aamupala')], [9.4, 'puisto:penkki', fi('Ulkona ennen iltavuoroa')], [11.6, 'kahvila:poyta', fi('Lounas')], [p.shift, w[1], fi('Iltavuoro'), 1], [21.6, 'H:sofa', fi('Jalat ylös')], [23.2, 'H:bed', fi('Nukkumaan')]]; } p._plan = q; }
   return seaPlan(p, p._plan);
 }
 function planBase(p, h) { const q = planOf(p); let r = q[0]; for (const e of q) if (e[0] <= h) r = e; return r; }
