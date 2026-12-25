@@ -6,6 +6,8 @@ Ikä, sukupuoli ja asema vaikuttavat siihen, mitä voit tehdä, mihin on varaa, 
 
 Vuodenajat vaihtuvat kolmen päivän välein, ja jokaisen viimeisenä päivänä juhlitaan: sadonkorjuuta, joulua, vappua ja juhannusta. Talvella järvi jäätyy ja jäällä luistellaan, keväällä istutetaan kukkia ja kesällä uidaan. Vuodenajan voi vaihtaa myös valikosta. Uusi kaupunki alkaa siitä vuodenajasta, joka on oikeastikin.
 
+Jokaisella on oma käsityksensä jokaisesta, eikä se ole sama molempiin suuntiin. Yksi pitää huumorista, toinen hiljaisuudesta, eikä kukaan sano ääneen, kun jokin menee pieleen. Keskustelun jälkeen voit hypätä toisen päähän ja kuulla saman hetken sieltä. Sen jälkeen tiedät, miten hänelle kannattaa puhua. Ystävän voi pyytää mukaan kävelylle tai kylään, salaisuuden voi pitää tai kertoa eteenpäin (kaupunki puhuu siitä sitten), ja aikuiset voivat käydä treffeillä ja muuttaa yhteen.
+
 Viisi tarinaa kulkee ihmiseltä toiselle. Jokainen askel kuuluu eri nahkoihin, joten kukaan kaupungissa ei tiedä koko tarinaa. Vain sinä tiedät.
 
 Kodin voi sisustaa majasta flyygeliin sen mukaan, mihin on varaa. Voit myös antaa viiden vuoden kulua: lapset kasvavat, työpaikat vaihtuvat, joku lähtee ja uusi ekaluokkalainen aloittaa koulun. Se, kenen unelmat ovat täyttyneet, vaikuttaa siihen, mitä kenestäkin tulee.
@@ -31,6 +33,7 @@ Avaa sitten http://localhost:8000. Jokainen push `main`-haaraan julkaisee pelin 
 | Q | Vaihda ihmistä |
 | F | Anna elämän viedä |
 | C | Oma elämä: unelma ja päivän kulku |
+| V | Ihmiset: kuka on mielessä, ja mitä tiedät heistä |
 | B | Sisusta kotia (kun olet kotona), R kääntää esinettä |
 | Välilyönti | Hyppää |
 | P, M | Tauko, ääni |
@@ -49,6 +52,7 @@ Puhelimella vasen peukalo kävelee ja oikea katselee. Peli tallentuu selaimeen.
 - `js/vuosi.js`: vuodenajat, juhlat, jää, uinti ja kausien tekemiset
 - `js/muut.js`: koira, vauva, taksinkuljettaja ja vanhempi kotona
 - `js/tarinat.js`: tarinat, jotka etenevät ihmistä vaihtamalla, ja torikeikka
+- `js/suhteet.js`: keskustelut, tunteet, seura, salaisuudet ja treffit
 - `js/game.js`: pelin kulku, ohjaus ja tallennus
 
 Kaupunki ja ihmiset ovat keksittyjä.
